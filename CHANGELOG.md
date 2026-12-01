@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Name the desktop host Grok Build (formerly Cursor) in user-facing docs, manifest keywords, and reload hints. Install paths, the `cursor` host key, `.cursor-plugin/plugin.json`, and the `cursor` release archive stay unchanged.
+
 ## 0.2.0
 
 - Use `/security-install-release` or `@security-install-release` to update in OpenCode. Give commands an ownership marker and preserve unrelated files during deploy and uninstall.

@@ -5,7 +5,7 @@ description: Check, preview, configure, or remove Security's persistent guard in
 
 # Security Guard Setup
 
-Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent Codex guidance. Cursor loads the equivalent rule directly. A one-off security question does not need this setup. Status and preview requests are read-only.
+Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent Codex guidance. Grok Build loads the equivalent rule directly. A one-off security question does not need this setup. Status and preview requests are read-only.
 
 Resolve the active Codex home from the current environment, defaulting to `~/.codex`. If a non-empty `AGENTS.override.md` exists there, it is the active global file. Otherwise use `AGENTS.md`. Read the complete active file before proposing a change and preserve all existing content. An absent global file is a valid first-installation state; create it only as part of an approved patch.
 

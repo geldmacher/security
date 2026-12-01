@@ -174,7 +174,7 @@ function sourceState(root, runner, { requireClean = false, requireReleaseCut = f
   const version = packageJson.version;
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version ?? "")) throw new Error(`package.json has an unsupported version: ${version ?? "missing"}`);
   const manifests = {
-    cursor: readJson(join(root, ".cursor-plugin", "plugin.json"), "Cursor manifest"),
+    cursor: readJson(join(root, ".cursor-plugin", "plugin.json"), "Grok Build manifest"),
     codex: readJson(join(root, ".codex-plugin", "plugin.json"), "Codex manifest"),
     opencode: readJson(join(root, "targets", "opencode", ".opencode-plugin", "plugin.json"), "OpenCode manifest"),
     agent_plugins: readJson(join(root, "plugin.json"), "Agent Plugins manifest"),

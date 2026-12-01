@@ -2,7 +2,7 @@
 
 [Back to Security](../README.md)
 
-Use this guide to change the plugin, check your work, and try a development build in Cursor, Codex, or OpenCode. If you only want to use Security, follow the [release installation guide](installation.md).
+Use this guide to change the plugin, check your work, and try a development build in Grok Build, Codex, or OpenCode. Grok Build is the desktop app formerly named Cursor. If you only want to use Security, follow the [release installation guide](installation.md).
 
 The normal development loop is: edit the source, run the repository checks, and deploy to your app when you want to try the result. Keep the Git checkout separate from installed plugin copies; deployment replaces those copies.
 
@@ -14,7 +14,7 @@ The normal development loop is: edit the source, run the repository checks, and 
 
 ## Set up a checkout
 
-Install Git, Node.js 22 or newer, and npm. To try a local build, you also need Cursor or the Codex CLI with plugin support, depending on which app you want to use.
+Install Git, Node.js 22 or newer, and npm. To try a local build, you also need Grok Build or the Codex CLI with plugin support, depending on which app you want to use. On macOS the current app is `/Applications/Grok Build.app` or `~/Applications/Grok Build.app`. An older install can still be `/Applications/Cursor.app` or `~/Applications/Cursor.app`. Local deployment does not launch either app.
 
 ```bash
 mkdir -p ~/src/geldmacher-plugins
@@ -56,7 +56,7 @@ A **target** is a package prepared for one plugin format. `npm run build:targets
 | Target | Output | Surface |
 | --- | --- | --- |
 | Agent Plugins v1 | `.build/plugins/agent-plugins/geldmacher-security` | Root `plugin.json` and exactly three portable skills |
-| Cursor | `.build/plugins/cursor/geldmacher-security` | Cursor manifest, three skills, commands, the auditor agent, and the guard rule |
+| Grok Build | `.build/plugins/cursor/geldmacher-security` | Desktop manifest at `.cursor-plugin/plugin.json`, three skills, commands, the auditor agent, and the guard rule |
 | Codex | `.build/plugins/codex/geldmacher-security` | Codex manifest, three portable skills, the Codex setup skill, and generated guard `AGENTS.md` |
 | OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-security` | OpenCode manifest, the three portable skills, the OpenCode setup skill, and one generated command per packaged skill |
 
@@ -66,13 +66,13 @@ Each installable package contains only user documentation, required components, 
 
 The portable manifest targets the Agent Plugins 1.0.0 Working Draft pinned in the [vendored schema](../schemas/agent-plugins/1.0.0/plugin.schema.json). It has no MCP server, extensions, commands, agents, rules, or hooks. Native bundles intentionally omit root `plugin.json` so manifest selection stays unambiguous.
 
-The Codex manifest uses the documented `./skills/` root and `.codex-plugin` contains only `plugin.json`. The Codex setup skill is maintained under `adapters/codex/skills` and projected into the Codex bundle as `skills/security-guard-setup`. It does not enter the Agent Plugins or Cursor targets.
+The Codex manifest uses the documented `./skills/` root and `.codex-plugin` contains only `plugin.json`. The Codex setup skill is maintained under `adapters/codex/skills` and projected into the Codex bundle as `skills/security-guard-setup`. It does not enter the Agent Plugins or Grok Build targets.
 
-The OpenCode manifest sets `opencodeCompatibility` to `2.1.2` and discovers `./skills/`. Its command files are generated from the skill descriptions, including the OpenCode setup skill maintained under `adapters/opencode/skills`. They load the skill by id and do not copy the Cursor command text. The package does not contain `CLAUDE.md`, a root `AGENTS.md`, Cursor rules, or the Codex bundle.
+The OpenCode manifest sets `opencodeCompatibility` to `2.1.2` and discovers `./skills/`. Its command files are generated from the skill descriptions, including the OpenCode setup skill maintained under `adapters/opencode/skills`. They load the skill by id and do not copy the Grok Build command text. The package does not contain `CLAUDE.md`, a root `AGENTS.md`, Grok Build rules, or the Codex bundle.
 
-The builder copies the Codex setup skill's canonical guard to that package's root `AGENTS.md`. Built-target validation rejects missing or changed guidance and leakage of that root file into the other targets. The policy contract keeps the guard text equal to Cursor's rule. Global use is a separate approved patch. See [the optional security guard](installation.md#optional-persistent-security-guard).
+The builder copies the Codex setup skill's canonical guard to that package's root `AGENTS.md`. Built-target validation rejects missing or changed guidance and leakage of that root file into the other targets. The policy contract keeps the guard text equal to Grok Build's rule. Global use is a separate approved patch. See [the optional security guard](installation.md#optional-persistent-security-guard).
 
-On Agent Plugins clients other than Cursor, Codex, or OpenCode, the portable skills stay host-neutral. They do not assume Cursor rules, Codex global files, or OpenCode config paths. Unknown host integration is unverified.
+On Agent Plugins clients other than Grok Build, Codex, or OpenCode, the portable skills stay host-neutral. They do not assume Grok Build rules (`.cursor/rules`), Codex global files, or OpenCode config paths. Unknown host integration is unverified.
 
 ## Try local changes in your app
 
@@ -84,16 +84,16 @@ Choose one host or deploy all of them:
 
 | Target | Preview without changing host state | Install or update |
 | --- | --- | --- |
-| Cursor only | `npm run deploy:local -- --dry-run --cursor-only` | `npm run deploy:local -- --cursor-only` |
+| Grok Build only | `npm run deploy:local -- --dry-run --cursor-only` | `npm run deploy:local -- --cursor-only` |
 | Codex only | `npm run deploy:local -- --dry-run --codex-only` | `npm run deploy:local -- --codex-only` |
 | OpenCode only | `npm run deploy:local -- --dry-run --opencode-only` | `npm run deploy:local -- --opencode-only` |
-| Cursor, Codex, and OpenCode | `npm run deploy:local -- --dry-run` | `npm run deploy:local` |
+| Grok Build, Codex, and OpenCode | `npm run deploy:local -- --dry-run` | `npm run deploy:local` |
 
 Append `--full` to an install command to build the targets and then run the complete repository `release-check` before deployment. Plugin validation runs once, inside that release check. Inspect the current installed state with `npm run deploy:status`; add `--cursor-only` or `--codex-only` to limit that check to one host.
 
-The deploy command builds and validates all four deterministic bundles, then atomically replaces only the selected Cursor, Codex, and OpenCode copies. There is no Agent Plugins deploy flag; `.build/plugins/agent-plugins/geldmacher-security` is a conformance, package, and client-integration output.
+The deploy command builds and validates all four deterministic bundles, then atomically replaces only the selected Grok Build, Codex, and OpenCode copies. There is no Agent Plugins deploy flag; `.build/plugins/agent-plugins/geldmacher-security` is a conformance, package, and client-integration output. `--cursor-only` selects the Grok Build desktop copy. The host key stays `cursor`.
 
-- Cursor: `~/.cursor/plugins/local/geldmacher-security`
+- Grok Build: `~/.cursor/plugins/local/geldmacher-security`
 - Codex source: `~/.codex/plugins/geldmacher-security`
 - OpenCode package: `~/.config/opencode/geldmacher-security`
 
@@ -101,7 +101,7 @@ For the shared OpenCode files, follow the [installation procedure](installation.
 
 Every installed copy contains a `.local-deploy.json` receipt with its content-derived local version, Git revision, dirty status, source path, and deployment time. Dirty checkouts are allowed and explicitly recorded. For Codex, the command preserves the existing personal Marketplace name and unrelated entries; a new Marketplace is named `geldmacher-personal`. It checks the Marketplace root, installs with `codex plugin add geldmacher-security@<marketplace-name> --json`, and verifies the complete cache against the selected source. Conflicting sources stop the deployment. Do not delete Codex caches manually.
 
-After installation or an update, reload Cursor before testing its plugin surface, start a new Codex task before testing Codex discovery, and start a new OpenCode session before testing OpenCode discovery. The deploy command does not restart any host. See the [Cursor plugin documentation](https://cursor.com/docs/plugins), OpenAI's [local plugin documentation](https://developers.openai.com/plugins/build/plugins), and the [OpenCode 2.1 skills guide](https://opencode.ai/v2/docs/skills/).
+After installation or an update, reload Grok Build before testing its plugin surface, start a new Codex task before testing Codex discovery, and start a new OpenCode session before testing OpenCode discovery. Reload Grok Build with Developer: Reload Window, or restart the app. The deploy command does not restart any host. See the [Grok Build plugin guide](https://docs.grok.com/build/agents-window/plugins) and [plugin reference](https://docs.grok.com/build/agents-window/reference/plugins). Those docs still use `.cursor-plugin/plugin.json`, `~/.cursor/plugins/local`, `.cursor/rules/`, `.cursor/skills/`, and `${CURSOR_PLUGIN_ROOT}`. Also see OpenAI's [local plugin documentation](https://developers.openai.com/plugins/build/plugins) and the [OpenCode 2.1 skills guide](https://opencode.ai/v2/docs/skills/).
 
 ### Migrating legacy source links
 
@@ -124,7 +124,7 @@ npm run deploy:local
 npm run deploy:status
 ```
 
-Inspect a dirty status before pulling; commit or stash intentional local changes rather than discarding them. `git pull --ff-only` refuses a divergent history instead of creating an implicit merge. `npm ci` synchronizes dependencies with the updated lockfile. The last three commands above update Cursor, Codex, and OpenCode; use `--cursor-only`, `--codex-only`, or `--opencode-only` when only one host is installed. A failed native operation leaves cache recovery explicitly unverified even when the previous source was restored. Inspect the error report before retrying. An unchanged bundle with a matching native cache is a verified no-op; changed content receives a new host-specific local version and replaces the previous copy transactionally.
+Inspect a dirty status before pulling; commit or stash intentional local changes rather than discarding them. `git pull --ff-only` refuses a divergent history instead of creating an implicit merge. `npm ci` synchronizes dependencies with the updated lockfile. The last three commands above update Grok Build, Codex, and OpenCode; use `--cursor-only`, `--codex-only`, or `--opencode-only` when only one host is installed. A failed native operation leaves cache recovery explicitly unverified even when the previous source was restored. Inspect the error report before retrying. An unchanged bundle with a matching native cache is a verified no-op; changed content receives a new host-specific local version and replaces the previous copy transactionally.
 
 ## Release and runtime verification
 
@@ -136,7 +136,7 @@ Before a release, complete the [release checklist](release-checklist.md). Live h
 
 ### Publishing a release
 
-Repository maintainers may explicitly invoke `$release-plugin` in Codex or `/release-plugin` in Cursor. That single no-argument journey selects a semantic version from the actual changes, prepares consistent manifests and package metadata, runs the complete gate, may create one bounded release commit, creates a lightweight version tag, atomically pushes `main` and the tag, publishes the Cursor, Codex, and OpenCode archives, and verifies downloaded bytes. It reuses a suitable prepared version and resumes an exact incomplete release without bumping again. It never deploys or installs the plugin, restarts a host, overwrites an existing release, or repairs mixed remote state.
+Repository maintainers may explicitly invoke `$release-plugin` in Codex or `/release-plugin` in Grok Build. That single no-argument journey selects a semantic version from the actual changes, prepares consistent manifests and package metadata, runs the complete gate, may create one bounded release commit, creates a lightweight version tag, atomically pushes `main` and the tag, publishes the Grok Build (`cursor`), Codex, and OpenCode archives, and verifies downloaded bytes. It reuses a suitable prepared version and resumes an exact incomplete release without bumping again. It never deploys or installs the plugin, restarts a host, overwrites an existing release, or repairs mixed remote state.
 
 ### CLI and build regression boundaries
 

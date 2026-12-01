@@ -6,7 +6,7 @@ Security reviews a diff, the code around it, or a repository for issues that can
 
 ## Recommended everyday use
 
-Give your agent an ordinary task with a clear goal and scope. Cursor's short rule accompanies that work and stays silent when the change is not security-sensitive. In Codex and OpenCode, the same guard across projects needs the [optional setup](#make-the-guard-persistent); the skills work without it.
+Give your agent an ordinary task with a clear goal and scope. Grok Build (formerly Cursor) applies a short rule to that work and stays silent when the change is not security-sensitive. In Codex and OpenCode, the same guard across projects needs the [optional setup](#make-the-guard-persistent); the skills work without it.
 
 Call a skill when you want findings. The default intensity is **quick**. Ask for **review** or **audit** when you want that intensity. Security does not raise it on its own.
 
@@ -20,7 +20,7 @@ Call a skill when you want findings. The default intensity is **quick**. Ask for
 
 ## Select a skill
 
-In **Cursor**, type `/` followed by the skill name. In **Codex**, use `$geldmacher-security:` followed by the skill name. In **OpenCode 2.1.2**, type `@` or `/` followed by the skill name.
+In **Grok Build**, type `/` followed by the skill name. In **Codex**, use `$geldmacher-security:` followed by the skill name. In **OpenCode 2.1.2**, type `@` or `/` followed by the skill name.
 
 Every result names what was not checked and a confidence of low, medium, or high. Verdicts are `confirmed`, `needs_validation`, and `rejected`. A missing fact stays `needs_validation`.
 
@@ -28,7 +28,7 @@ Every result names what was not checked and a confidence of low, medium, or high
 
 **When:** you want a few minutes on the current diff or staged changes, and you do not want a written report.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /security Review my current changes for issues that can be abused in this system.
@@ -54,7 +54,7 @@ You get findings for that diff only. Each one names the abuse path and whether i
 
 **When:** the diff is not enough, and you want the affected modules, their data flow, and any scanner that is already available.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /security Review the current diff and the modules it affects. Use review intensity. Run scanners only if they are already available.
@@ -78,7 +78,7 @@ The scanners are `composer audit`, `npm audit`, `pnpm audit`, `pip-audit`, `gitl
 
 **When:** you explicitly want the six-phase pass over the repository or a scope you name. This is not the default.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /security-audit Audit this repository. Do not probe production. Keep a finding confirmed only if the auditor cannot disprove it.
@@ -104,7 +104,7 @@ The audit validates the final `findings.json` before writing `security-summary.m
 
 ## Make the guard persistent
 
-Cursor already applies the guard. Codex and OpenCode do not, until you approve a patch.
+Grok Build already applies the guard. Codex and OpenCode do not, until you approve a patch.
 
 **Codex, preview only:**
 
