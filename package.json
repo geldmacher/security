@@ -2,7 +2,7 @@
   "name": "geldmacher-security-plugin-development",
   "version": "0.2.0",
   "private": true,
-  "description": "Development validation for the Geldmacher Security Agent Plugins, Cursor, Codex, and OpenCode targets.",
+  "description": "Development validation for the Geldmacher Security Agent Plugins, Grok Build (formerly Cursor), Codex, and OpenCode targets.",
   "engines": {
     "node": ">=22"
   },

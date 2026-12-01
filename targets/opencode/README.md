@@ -40,4 +40,4 @@ Try a quick review:
 
 Files stay unchanged until you ask for a specific fix. See [usage examples](../../docs/usage.md).
 
-This package does not install a global instruction file by itself. `@security-guard-setup` can preview a patch for `~/.config/opencode/AGENTS.md`. It does not edit `opencode.json`. Cursor's always-applied rule is not copied into this package.
+This package does not install a global instruction file by itself. `@security-guard-setup` can preview a patch for `~/.config/opencode/AGENTS.md`. It does not edit `opencode.json`. Grok Build's always-applied rule is not copied into this package.

@@ -33,6 +33,6 @@ Follow the six phases in [the vendored Cloudflare skill](SKILL.md):
 
 Scope is the repository, or the paths the user names. A scoped run says what was left out. Do not probe production systems, shared infrastructure, or live control planes. Do not execute target code without the sandbox described in the vendored skill. If that sandbox is not available, keep the blocked lead at `needs_validation`.
 
-In Cursor, the phase 5 pass is the read-only `security-auditor` agent. In Codex or OpenCode, delegate a read-only agent with `auditor.md` and the finding standard as its instructions. If delegation is unavailable, do the refutation in the current session and label it as not independent. A finding stays `confirmed` only when that pass does not disprove it.
+In Grok Build, the phase 5 pass is the read-only `security-auditor` agent. In Codex or OpenCode, delegate a read-only agent with `auditor.md` and the finding standard as its instructions. If delegation is unavailable, do the refutation in the current session and label it as not independent. A finding stays `confirmed` only when that pass does not disprove it.
 
 Write the artifacts outside the repository unless the user selects a gitignored directory inside it. The summary is `security-summary.md`. It matches the JSON verdicts. State what was not checked and the confidence.

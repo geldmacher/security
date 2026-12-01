@@ -4,7 +4,7 @@
 
 **Review a change for issues that can be abused in this system.**
 
-Security is a plugin for **Cursor, Codex, and OpenCode 2.1.2**. It gives your agent a short guard for ordinary work and an explicit review when you ask:
+Security is a plugin for **Grok Build (formerly Cursor), Codex, and OpenCode 2.1.2**. It gives your agent a short guard for ordinary work and an explicit review when you ask:
 
 - **Quick** looks at the current diff and reports the abuse path and whether it can happen here.
 - **Review** follows that diff into the affected modules and reads scanner output when a scanner is already available.
@@ -19,11 +19,11 @@ The audit method is the Cloudflare [security-audit skill](https://github.com/clo
 
 ### 1. Install and activate
 
-Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Cursor or, after installation is complete in Codex or OpenCode, start a new task or session.
+Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Grok Build or, after installation is complete in Codex or OpenCode, start a new task or session.
 
 ### 2. Choose whether to use the persistent guard
 
-- **Cursor:** the short rule applies automatically. It stays silent unless the change touches a security-sensitive surface.
+- **Grok Build:** the short rule applies automatically. It stays silent unless the change touches a security-sensitive surface. Grok Build is the desktop app formerly named Cursor. Its plugin files still live under `~/.cursor/plugins/local`.
 - **Codex and OpenCode:** the same guard across projects is optional. Plugin installation does not edit global instructions. You can use the skills without this setup.
 
 To preview the Codex setup without changing configuration:
@@ -44,7 +44,7 @@ The preview shows the proposed change. To configure it, approve the displayed pa
 
 Open a project with code changes and ask:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /security Review my current changes for issues that can be abused in this system.
@@ -66,7 +66,7 @@ $geldmacher-security:security Review my current changes for issues that can be a
 
 ## Recommended everyday use
 
-Give your agent the task you want completed. In Cursor, or once the optional guard is configured, the short rule accompanies ordinary work and stays quiet when the change is not security-sensitive. Call a skill when you want a review.
+Give your agent the task you want completed. In Grok Build, or once the optional guard is configured, the short rule accompanies ordinary work and stays quiet when the change is not security-sensitive. Call a skill when you want a review.
 
 | Situation | Recommended use |
 | --- | --- |
@@ -75,13 +75,13 @@ Give your agent the task you want completed. In Cursor, or once the optional gua
 | The change crosses a trust boundary and you want the surrounding flow | Ask `security` for a [review](docs/usage.md#review). |
 | You want the repository, or a named scope, audited | Ask `security-audit` for an [audit](docs/usage.md#audit). |
 
-The [usage guide](docs/usage.md) has copyable requests for Cursor, Codex, and OpenCode.
+The [usage guide](docs/usage.md) has copyable requests for Grok Build, Codex, and OpenCode.
 
 ## Install from a release
 
-You need Cursor, Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package.
+You need Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package. The Grok Build desktop package is still the `cursor` release archive.
 
-Copy this request into Cursor, Codex, or OpenCode:
+Copy this request into Grok Build, Codex, or OpenCode:
 
 ```text
 Install the latest stable Security release from
@@ -97,10 +97,10 @@ Your agent downloads and verifies the release, installs it for your app, and rep
 
 Use the installed update skill:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Security to the latest stable GitHub Release for Cursor.
+/install-new-release-from-repo Update Security to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**

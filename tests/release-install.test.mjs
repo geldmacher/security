@@ -174,6 +174,7 @@ test("actual CLI installs, previews without writes, updates, and repeats unchang
   assert.deepEqual(readdirSync(targetHome), []);
   const installed = cli(args);
   assert.equal(installed.status, 0, installed.stderr); assert.equal(installed.report.activation, "unverified");
+  assert.match(installed.report.next_step, /Reload Grok Build/);
   assert.equal(manifest(installed.report.destination, "cursor").version, "3.2.0");
   const repeated = cli(args);
   assert.equal(repeated.report.no_op, true); assert.equal(Object.hasOwn(repeated.report, "backup"), false);

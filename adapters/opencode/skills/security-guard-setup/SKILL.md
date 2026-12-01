@@ -5,7 +5,7 @@ description: Check, preview, configure, or remove Security's persistent guard in
 
 # Security Guard Setup
 
-Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent OpenCode guidance. Cursor loads the equivalent rule directly. Codex uses its own setup skill. A one-off security question does not need this setup. Status and preview requests are read-only.
+Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent OpenCode guidance. Grok Build loads the equivalent rule directly. Codex uses its own setup skill. A one-off security question does not need this setup. Status and preview requests are read-only.
 
 This setup does not modify `opencode.json`, `opencode.jsonc`, or command files.
 

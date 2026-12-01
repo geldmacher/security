@@ -1,7 +1,7 @@
 {
   "name": "geldmacher-security",
   "displayName": "Security",
-  "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown.",
+  "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown. Works in Grok Build (formerly Cursor), Codex, and OpenCode.",
   "version": "0.2.0",
   "author": {
     "name": "Dennis Geldmacher",
@@ -19,6 +19,9 @@
     "authentication",
     "coding-agents",
     "cursor",
+    "grok-build",
+    "Grok Build",
+    "Grok Build (formerly Cursor)",
     "codex"
   ],
   "tags": [

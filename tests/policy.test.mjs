@@ -4,7 +4,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { parseDocument } from "yaml";
+import { HOSTS } from "../scripts/local-plugin-deploy.mjs";
 import { defaultRoot, parseFrontmatter } from "../scripts/validate-plugin.mjs";
+import { RELEASE_HOSTS } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
 import { portableSkills } from "./helpers/plugin-surface.mjs";
 
 const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
@@ -164,4 +166,70 @@ test("CI and local development use the same release gate", () => {
   assert.match(scripts["release-check"], /npm run check:targets.*npm run validate.*npm run check:links.*npm test/);
   assert.match(read(".github/workflows/validate.yml"), /run: npm run release-check/);
   assert.match(read("package.json"), /"node": ">=22"/);
+});
+
+test("Grok Build desktop keeps the cursor host layout", () => {
+  assert.deepEqual([...HOSTS], ["cursor", "codex", "opencode"]);
+  assert.deepEqual([...RELEASE_HOSTS], ["cursor", "codex", "opencode"]);
+
+  const readme = read("README.md");
+  const installation = read("docs/installation.md");
+  const usage = read("docs/usage.md");
+  const development = read("docs/development.md");
+  for (const text of [readme, installation, usage]) {
+    assert.match(text, /Grok Build \(formerly Cursor\)/);
+  }
+  assert.match(installation, /~\/\.cursor\/plugins\/local\/geldmacher-security/);
+  assert.match(installation, /\.cursor-plugin\/plugin\.json/);
+  assert.match(installation, /\$\{CURSOR_PLUGIN_ROOT\}/);
+  assert.match(installation, /--host cursor/);
+  assert.match(installation, /geldmacher-security-cursor-v/);
+  for (const appPath of [
+    "/Applications/Grok Build.app",
+    "~/Applications/Grok Build.app",
+    "/Applications/Cursor.app",
+    "~/Applications/Cursor.app",
+  ]) assert.ok(installation.includes(appPath), appPath);
+  assert.match(installation, /does not target/);
+  assert.match(installation, /~\/\.grok\/plugins/);
+  assert.match(development, /--cursor-only/);
+  assert.match(development, /~\/\.cursor\/plugins\/local\/geldmacher-security/);
+  assert.match(read("scripts/local-plugin-deploy.mjs"), /reload Grok Build/);
+  assert.doesNotMatch(read("scripts/local-plugin-deploy.mjs"), /reload Cursor/);
+  const installer = read("skills/install-new-release-from-repo/scripts/install-release.mjs");
+  assert.match(installer, /Reload Grok Build/);
+  assert.doesNotMatch(installer, /Reload Cursor/);
+
+  const manifest = JSON.parse(read("plugin.json"));
+  for (const keyword of ["cursor", "grok-build", "Grok Build", "Grok Build (formerly Cursor)", "codex"]) {
+    assert.ok(manifest.keywords.includes(keyword), keyword);
+  }
+  assert.match(manifest.description, /Grok Build \(formerly Cursor\)/);
+  assert.equal(JSON.stringify(JSON.parse(read(".cursor-plugin/plugin.json")).keywords), JSON.stringify(manifest.keywords));
+  assert.equal(JSON.parse(read(".cursor-plugin/plugin.json")).description, manifest.description);
+  assert.equal(JSON.stringify(JSON.parse(read(".codex-plugin/plugin.json")).keywords), JSON.stringify(manifest.keywords));
+  assert.equal(JSON.parse(read(".codex-plugin/plugin.json")).description, manifest.description);
+  const opencode = JSON.parse(read("targets/opencode/.opencode-plugin/plugin.json"));
+  assert.ok(opencode.keywords.includes("opencode"));
+  assert.ok(opencode.keywords.includes("grok-build"));
+  assert.match(opencode.description, /OpenCode 2\.1\.2/);
+
+  const scriptFiles = [];
+  const walk = (directory) => {
+    for (const entry of readdirSync(join(defaultRoot, directory), { withFileTypes: true })) {
+      if ([".git", "node_modules", ".build", "tests"].includes(entry.name)) continue;
+      const relative = directory === "." ? entry.name : join(directory, entry.name);
+      if (entry.isDirectory()) walk(relative);
+      else if (/\.(mjs|cjs|js|sh)$/.test(entry.name)) scriptFiles.push(relative);
+    }
+  };
+  walk(".");
+  for (const relative of scriptFiles) {
+    const text = read(relative);
+    const mentionsApp = text.includes("Cursor.app") || text.includes("Grok Build.app");
+    if (!mentionsApp) continue;
+    for (const appPath of ["/Applications/Cursor.app", "/Applications/Grok Build.app", "~/Applications/Cursor.app", "~/Applications/Grok Build.app"]) {
+      assert.ok(text.includes(appPath), `${relative} must recognize ${appPath}`);
+    }
+  }
 });

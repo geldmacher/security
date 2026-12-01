@@ -61,7 +61,7 @@ try {
   assert.deepEqual(readdirSync(cursorHome), []);
   const first = drive([...cursor, previous.directory]);
   assert.equal(manifest(first.destination, "cursor").version, previousVersion);
-  checks.push("Cursor preview and first install");
+  checks.push("Grok Build preview and first install");
   const update = drive([...cursor, current.directory]);
   assert.equal(manifest(update.destination, "cursor").version, version);
   assert.equal(verifyRelease(join(dirname(update.destination), ".geldmacher-security.release"), "cursor").provenance.version, version);
@@ -72,7 +72,7 @@ try {
   assert.equal(verifyRelease(join(dirname(rolledBack.destination), ".geldmacher-security.release"), "cursor").provenance.version, previousVersion);
   assertNoInstallBackups(cursorHome);
   assert.equal(manifest(drive([...cursor, current.directory]).destination, "cursor").version, version);
-  checks.push("Cursor update, older-release rollback, and unchanged repeat");
+  checks.push("Grok Build update, older-release rollback, and unchanged repeat");
   const codexHome = join(work, "codex-home"); mkdirSync(codexHome);
   const binary = writeCodexDriver(codexHome);
   const marketplace = join(codexHome, ".agents", "plugins", "marketplace.json");

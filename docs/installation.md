@@ -2,7 +2,7 @@
 
 [Back to Security](../README.md) · [Usage and examples](usage.md)
 
-Install and update Security from the latest stable [GitHub Release](https://github.com/geldmacher/security/releases/latest). Choose the manual steps or copy a prompt for your agent. These paths use the released package for Cursor, Codex, or OpenCode 2.1.2; no repository checkout or build is needed.
+Install and update Security from the latest stable [GitHub Release](https://github.com/geldmacher/security/releases/latest). Choose the manual steps or copy a prompt for your agent. These paths use the released package for Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2; no repository checkout or build is needed.
 
 - Install for the first time: [manually](#manual-installation) or [with your agent](#installation-prompt)
 - Update Security: [manually](#manual-update) or [with the update skill](#update-with-your-agent)
@@ -13,23 +13,23 @@ Install and update Security from the latest stable [GitHub Release](https://gith
 
 ## Before you start
 
-You need **Cursor, Codex, or OpenCode 2.1.2** (`@opencode/cli`, not the `opencode-ai` 1.x package), **Node.js 22 or newer**, and GitHub HTTPS access. Git, npm packages, and the GitHub CLI are not required for release installation.
+You need **Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2** (`@opencode/cli`, not the `opencode-ai` 1.x package), **Node.js 22 or newer**, and GitHub HTTPS access. Git, npm packages, and the GitHub CLI are not required for release installation.
 
-The installer has packages for Cursor, Codex, and OpenCode and defaults to the app in which you make the request. The same helper supports macOS, Linux, and Windows; this does not mean every app and OS combination has been tested. Other Agent Plugins clients have no supported release archive. OpenCode 1.x is not a supported host.
+The installer has packages for Grok Build (`cursor`), Codex, and OpenCode and defaults to the app in which you make the request. The same helper supports macOS, Linux, and Windows; this does not mean every app and OS combination has been tested. Other Agent Plugins clients have no supported release archive. OpenCode 1.x is not a supported host. The Grok Build terminal UI is a different product and is not a release host.
 
 ## Install for the first time
 
 ### Manual installation
 
 1. Open the [latest stable GitHub Release](https://github.com/geldmacher/security/releases/latest) and note its version.
-2. Download the package for your app: `geldmacher-security-cursor-v<version>.zip`, `geldmacher-security-codex-v<version>.zip`, or `geldmacher-security-opencode-v<version>.zip`. Download `SHA256SUMS` and `provenance.json` from that same release into the same new directory. GitHub's **Source code** archives are development sources, not installable plugin packages. Extra checksum lines for the other hosts are expected.
+2. Download the package for your app: `geldmacher-security-cursor-v<version>.zip` for Grok Build, `geldmacher-security-codex-v<version>.zip`, or `geldmacher-security-opencode-v<version>.zip`. Download `SHA256SUMS` and `provenance.json` from that same release into the same new directory. GitHub's **Source code** archives are development sources, not installable plugin packages. Extra checksum lines for the other hosts are expected.
 3. [Verify the download](#manual-verified-download) before extracting it into a temporary directory.
-4. Follow the [Cursor](#cursor), [Codex](#codex), or [OpenCode](#opencode) procedure to place the complete package at its installation path and finish the app's installation steps.
+4. Follow the [Grok Build](#grok-build), [Codex](#codex), or [OpenCode](#opencode) procedure to place the complete package at its installation path and finish the app's installation steps.
 5. [Confirm activation](#finish-installation) in the reloaded app or a new task. Keep the downloaded release files with the version so they are available for later recovery.
 
 ### Installation prompt
 
-Paste this request into Cursor, Codex, or OpenCode:
+Paste this request into Grok Build, Codex, or OpenCode:
 
 ```text
 Install the latest stable Security release from
@@ -50,7 +50,7 @@ You do not need to run the technical steps later in this guide yourself when the
 1. Download the latest stable package for your app, `SHA256SUMS`, and `provenance.json` together, then [verify the download](#manual-verified-download).
 2. Preserve any local changes you want to keep separately. Replacing the plugin directory removes the previous directory and does not retain a copy.
 3. Extract the new archive into a temporary directory. Replace the installed source with its complete `geldmacher-security` directory at the same path; do not merge files from different versions.
-4. Finish the update for your app: [reload Cursor](#cursor), or [refresh/reinstall Security in Codex](#codex) and verify the refreshed cache version before starting a new task. For Codex, preserve the existing Marketplace entry and its source path.
+4. Finish the update for your app: [reload Grok Build](#grok-build), or [refresh/reinstall Security in Codex](#codex) and verify the refreshed cache version before starting a new task. For Codex, preserve the existing Marketplace entry and its source path.
 
 If an update fails, follow [recovery and rollback](#conflicts-and-recovery). To have download checks and installation handled for you, use the update skill below.
 
@@ -58,10 +58,10 @@ If an update fails, follow [recovery and rollback](#conflicts-and-recovery). To 
 
 If you already have Security 3.3.0 or newer, use its installed update skill.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Security to the latest stable GitHub Release for Cursor.
+/install-new-release-from-repo Update Security to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**
@@ -90,7 +90,7 @@ Follow the installer's reported next step:
 
 | Result | What it means | What to do |
 | --- | --- | --- |
-| Cursor: `installed` | The verified plugin files are in place. | Reload Cursor, confirm the skill in Customize, then try `/security`. |
+| Grok Build: `installed` | The verified plugin files are in place. | Reload Grok Build, confirm the skill in Customize, then try `/security`. |
 | Codex: `installed` | The source and the app's installed cache copy were checked. | Restart the app if needed, confirm the plugin is enabled, review any trust request, and start a new task. Then try `$geldmacher-security:security`. |
 | Codex: `prepared` | Files are ready, but installation through Codex is still pending. | Follow the reported desktop steps in [Codex](#codex), then start a new task. |
 | OpenCode: `installed` | The package, skills registration, and Security commands are on disk. | Start a new OpenCode session, then try `@security` or `/security`. |
@@ -98,11 +98,11 @@ Follow the installer's reported next step:
 
 **Try it:** ask the skill to review current changes in a project. Seeing it available in the new or reloaded session checks discovery; the installer's file checks alone cannot show that a running task loaded it.
 
-If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Cursor](#cursor) or [Codex](#codex) activation steps. Cursor must allow local imports; a marketplace installation with the same name must not take precedence. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
+If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. Grok Build must allow local imports; a marketplace installation with the same name must not take precedence. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
 
 ## Optional persistent security guard
 
-Cursor already applies the short guard. Codex and OpenCode do not, until you approve a separate patch. Plugin installation leaves global instructions unchanged.
+Grok Build already applies the short guard. Codex and OpenCode do not, until you approve a separate patch. Plugin installation leaves global instructions unchanged.
 
 ### Codex
 
@@ -164,7 +164,7 @@ An interrupted process may leave an `.install-lock` directory. Inspect its owner
 
 Rollback means installing an older GitHub release. Download that release, or reuse its directory, and run the helper with `--release-dir` or `--download-dir`. Preview the downgrade, approve replacement of the identified installation, and apply with `--replace-existing`. See [direct helper usage](#installed-skill-and-direct-helper-usage).
 
-For a manual install, place the complete older package with the [Cursor](#cursor) or [Codex](#codex) procedure. Never merge files from different versions. In Codex, also refresh the native installation and verify the cache before treating rollback as complete.
+For a manual install, place the complete older package with the [Grok Build](#grok-build) or [Codex](#codex) procedure. Never merge files from different versions. In Codex, also refresh the native installation and verify the cache before treating rollback as complete.
 
 ## First installation without the skill
 
@@ -174,11 +174,11 @@ The command is included from release 0.1.0 onward, with `skills/install-new-rele
 
 The receiving agent performs these steps without requiring a development checkout:
 
-1. Identify Cursor, Codex, or OpenCode 2.1.2 from the session, or ask the user if uncertain. OpenCode means `@opencode/cli` 2.1.2, not `opencode-ai`. When an older installed copy of this skill names only Cursor and Codex, follow this guide from the selected release tag for the host list. Check Node.js 22 or newer. Resolve `https://api.github.com/repos/geldmacher/security/releases/latest` once; require a published, non-prerelease `vMAJOR.MINOR.PATCH` tag. Keep that exact version for all following downloads.
+1. Identify Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2 from the session, or ask the user if uncertain. Grok Build is the desktop app and uses `--host cursor`. OpenCode means `@opencode/cli` 2.1.2, not `opencode-ai`. When an older installed copy of this skill names only Cursor and Codex, follow this guide from the selected release tag for the host list. Check Node.js 22 or newer. Resolve `https://api.github.com/repos/geldmacher/security/releases/latest` once; require a published, non-prerelease `vMAJOR.MINOR.PATCH` tag. Keep that exact version for all following downloads.
 2. Download the matching `geldmacher-security-<host>-v<version>.zip`, `SHA256SUMS`, and `provenance.json` from that release into a new temporary directory. The archive URL must be under `https://github.com/geldmacher/security/releases/download/<tag>/`. Do not run downloaded code yet.
 3. Verify exactly the selected ZIP and `provenance.json` using the checksum recipes below. Confirm provenance identifies `geldmacher-security`, `geldmacher/security`, the selected version/tag, and that selected archive. These checks establish consistency with assets obtained from the expected GitHub repository; they are not independent release signatures.
 4. Inspect the ZIP with the agent's available archive inspection tools before extraction. Require one `geldmacher-security/` root, regular files/directories only, and reject links, absolute paths, `..`, duplicate paths, backslashes, Windows drive/device paths, and double nesting. Extract only into another newly created temporary directory, never directly into an installed plugin. If safe archive inspection is unavailable, stop with that prerequisite rather than executing an unchecked installer.
-5. Locate `skills/install-new-release-from-repo/scripts/install-release.mjs` inside the verified plugin directory for Cursor and Codex. For OpenCode, use `skills/security-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
+5. Locate `skills/install-new-release-from-repo/scripts/install-release.mjs` inside the verified plugin directory for Grok Build and Codex. For OpenCode, use `skills/security-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. Grok Build uses `--host cursor`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
 6. Apply with the same helper, host and `--release-dir`, omitting `--dry-run`, under the user's installation request. Follow the helper's conflict and native permission messages, then clean up only the temporary download/extraction directories from this invocation. Finish with the reported host activation step. Roll back by installing an older GitHub release.
 
 ## Installed skill and direct helper usage
@@ -197,7 +197,7 @@ For Codex, the helper preserves the personal marketplace's existing name, interf
 
 ## Manual verified download
 
-Each Security GitHub Release contains separate packages for Cursor, Codex, and OpenCode. Download only the archive for the intended host plus `SHA256SUMS` and `provenance.json` from the [latest GitHub Release](https://github.com/geldmacher/security/releases/latest). You do not need the other host archives or `RELEASE_NOTES.md` to verify this selected download. Do not install an archive until both the selected archive and `provenance.json` match their entries in `SHA256SUMS`. Extra checksum lines for the other hosts are expected and are not a mismatch.
+Each Security GitHub Release contains separate packages for Grok Build (`cursor`), Codex, and OpenCode. Download only the archive for the intended host plus `SHA256SUMS` and `provenance.json` from the [latest GitHub Release](https://github.com/geldmacher/security/releases/latest). You do not need the other host archives or `RELEASE_NOTES.md` to verify this selected download. Do not install an archive until both the selected archive and `provenance.json` match their entries in `SHA256SUMS`. Extra checksum lines for the other hosts are expected and are not a mismatch. The Grok Build desktop archive name stays `geldmacher-security-cursor-v<version>.zip`.
 
 ### Verify the download
 
@@ -247,24 +247,32 @@ foreach ($file in $files) {
 
 `provenance.json` additionally identifies the exact version, tag, repository commit, Git tree, target content hashes, archive hashes, file counts, release-gate result, release-notes hash, and receipt. Confirm that its version, tag, repository, and selected archive name describe the intended release. A checksum or identity mismatch is a hard stop.
 
-Schema 1 provenance lists exactly `cursor` and `codex` under `targets`. Schema 2 adds `opencode` and keeps the same Cursor and Codex target fields. Installing one host reads `targets.<host>` for that host. Additional target keys are compatible and must not be rejected because an older installer knew a shorter host list. `published_assets` may name the other host archives; verifying the selected archive does not require downloading them. Security 0.1.0 publishes schema 2. A helper that only accepts schema 1 rejects that provenance; follow this guide from the selected release tag instead of that older helper.
+Schema 1 provenance lists exactly `cursor` and `codex` under `targets`. Schema 2 adds `opencode` and keeps the same `cursor` and `codex` target fields. Installing one host reads `targets.<host>` for that host. Additional target keys are compatible and must not be rejected because an older installer knew a shorter host list. `published_assets` may name the other host archives; verifying the selected archive does not require downloading them. Security 0.1.0 publishes schema 2. A helper that only accepts schema 1 rejects that provenance; follow this guide from the selected release tag instead of that older helper. There is no `grok` target. Grok Build desktop installs the `cursor` target.
 
 Every archive must expand to exactly one top-level `geldmacher-security/` directory. Avoid an additional nesting level such as `geldmacher-security/geldmacher-security/`. Before installation, confirm that the host manifest is located at:
 
-- Cursor: `geldmacher-security/.cursor-plugin/plugin.json`
+- Grok Build: `geldmacher-security/.cursor-plugin/plugin.json`
 - Codex: `geldmacher-security/.codex-plugin/plugin.json`
 - OpenCode: `geldmacher-security/.opencode-plugin/plugin.json`
 
-## Cursor
+<a id="cursor"></a>
 
-Install the contents at the local Cursor plugin path:
+## Grok Build
+
+Grok Build is the desktop app formerly named Cursor (renamed 2026-11-30). It still loads this package as a Cursor-format plugin. The release archive is `geldmacher-security-cursor-v<version>.zip`, and the installer host is `cursor`.
+
+Install the contents at the local plugin path:
 
 - macOS/Linux: `~/.cursor/plugins/local/geldmacher-security`
 - Windows: `%USERPROFILE%\.cursor\plugins\local\geldmacher-security`
 
-For a first installation, extract the archive to a temporary directory and move its single `geldmacher-security` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Cursor. Installation on disk and live plugin discovery are separate checks.
+Keep the manifest at `.cursor-plugin/plugin.json` inside this package. Grok Build still reads project rules from `.cursor/rules/`, project skills from `.cursor/skills/`, and the plugin root from `${CURSOR_PLUGIN_ROOT}`. Hook event names are unchanged. Do not move this package to a `.grok-plugin` directory or `~/.grok/plugins`. Those paths belong to the Grok Build terminal UI, which this release does not target.
 
-To roll back, install an older GitHub release at the same path and reload Cursor. Keep that release's archive, `SHA256SUMS`, and `provenance.json` so the installed bytes remain verifiable.
+On macOS the current desktop app is `/Applications/Grok Build.app` or `~/Applications/Grok Build.app`. An older install can still be `/Applications/Cursor.app` or `~/Applications/Cursor.app`. Either app reads the path above. This installer does not look up or launch an app bundle.
+
+For a first installation, extract the archive to a temporary directory and move its single `geldmacher-security` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Grok Build (Developer: Reload Window, or restart the app). Installation on disk and live plugin discovery are separate checks.
+
+To roll back, install an older GitHub release at the same path and reload Grok Build. Keep that release's archive, `SHA256SUMS`, and `provenance.json` so the installed bytes remain verifiable.
 
 ## Codex
 
@@ -339,4 +347,4 @@ To uninstall, run `npm run deploy:uninstall` from a development checkout, or rem
 
 ## Verify the installed layout
 
-After copying, verify that the manifest sits directly below the destination, that its `name` is `geldmacher-security`, and that its `version` matches the selected release. For OpenCode, also verify that the `skills` entry points at this package's `skills/` directory and that each packaged Security command is present under `~/.config/opencode/commands/`. The archive checksum proves downloaded bytes; it does not prove that Cursor reloaded, the Codex Marketplace accepted the entry, a new Codex task loaded the package, or a new OpenCode session loaded the skills. Confirm those host-specific activation steps separately.
+After copying, verify that the manifest sits directly below the destination, that its `name` is `geldmacher-security`, and that its `version` matches the selected release. For OpenCode, also verify that the `skills` entry points at this package's `skills/` directory and that each packaged Security command is present under `~/.config/opencode/commands/`. The archive checksum proves downloaded bytes; it does not prove that Grok Build reloaded, the Codex Marketplace accepted the entry, a new Codex task loaded the package, or a new OpenCode session loaded the skills. Confirm those host-specific activation steps separately.

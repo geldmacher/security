@@ -1,6 +1,6 @@
 # First installation
 
-Run `node .agents/skills/verify-release-install/scripts/verify.mjs` from the repository root after the planned installer and bundle changes are ready. The driver materializes the current Cursor and Codex bundles, creates matching local ZIP/checksum/provenance files, verifies and extracts the Cursor package into a temporary bootstrap directory, and invokes its packaged helper through Node.
+Run `node .agents/skills/verify-release-install/scripts/verify.mjs` from the repository root after the planned installer and bundle changes are ready. The driver materializes the current Grok Build (`cursor`) and Codex bundles, creates matching local ZIP/checksum/provenance files, verifies and extracts the Grok Build package into a temporary bootstrap directory, and invokes its packaged helper through Node.
 
 Readiness requires the extracted helper and a successful `--help`. The drive uses `--host cursor --home <owned-home> --release-dir <owned-release> --dry-run` and then the same arguments without `--dry-run`. Exact paths are recorded in the transcript rather than supplied as placeholders during execution. Expect no home mutations from preview, an exact selected manifest version after installation, and `activation: unverified`.
 
