@@ -98,7 +98,9 @@ Follow the installer's reported next step:
 
 **Try it:** ask the skill to review current changes in a project. Seeing it available in the new or reloaded session checks discovery; the installer's file checks alone cannot show that a running task loaded it.
 
-If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. Grok Build must allow local imports; a marketplace installation with the same name must not take precedence. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
+If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
+
+Grok Build must allow local imports. It can load both a local copy and a Marketplace copy of the same plugin. To verify the local copy, temporarily remove the Marketplace copy if your team policy allows it. Then reload Grok Build and confirm the skill in Customize. See the [Grok Build plugin guide](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
 
 ## Optional persistent security guard
 

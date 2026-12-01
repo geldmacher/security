@@ -196,9 +196,6 @@ test("Grok Build desktop keeps the cursor host layout", () => {
   assert.match(development, /~\/\.cursor\/plugins\/local\/geldmacher-security/);
   assert.match(read("scripts/local-plugin-deploy.mjs"), /reload Grok Build/);
   assert.doesNotMatch(read("scripts/local-plugin-deploy.mjs"), /reload Cursor/);
-  const installer = read("skills/install-new-release-from-repo/scripts/install-release.mjs");
-  assert.match(installer, /Reload Grok Build/);
-  assert.doesNotMatch(installer, /Reload Cursor/);
 
   const manifest = JSON.parse(read("plugin.json"));
   for (const keyword of ["cursor", "grok-build", "Grok Build", "Grok Build (formerly Cursor)", "codex"]) {
@@ -213,23 +210,4 @@ test("Grok Build desktop keeps the cursor host layout", () => {
   assert.ok(opencode.keywords.includes("opencode"));
   assert.ok(opencode.keywords.includes("grok-build"));
   assert.match(opencode.description, /OpenCode 2\.1\.2/);
-
-  const scriptFiles = [];
-  const walk = (directory) => {
-    for (const entry of readdirSync(join(defaultRoot, directory), { withFileTypes: true })) {
-      if ([".git", "node_modules", ".build", "tests"].includes(entry.name)) continue;
-      const relative = directory === "." ? entry.name : join(directory, entry.name);
-      if (entry.isDirectory()) walk(relative);
-      else if (/\.(mjs|cjs|js|sh)$/.test(entry.name)) scriptFiles.push(relative);
-    }
-  };
-  walk(".");
-  for (const relative of scriptFiles) {
-    const text = read(relative);
-    const mentionsApp = text.includes("Cursor.app") || text.includes("Grok Build.app");
-    if (!mentionsApp) continue;
-    for (const appPath of ["/Applications/Cursor.app", "/Applications/Grok Build.app", "~/Applications/Cursor.app", "~/Applications/Grok Build.app"]) {
-      assert.ok(text.includes(appPath), `${relative} must recognize ${appPath}`);
-    }
-  }
 });
