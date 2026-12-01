@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.2.1
+
 - Name the desktop host Grok Build (formerly Cursor) in user-facing docs, manifest keywords, and reload hints. Install paths, the `cursor` host key, `.cursor-plugin/plugin.json`, and the `cursor` release archive stay unchanged.
+- Explain how to verify the local Grok Build plugin when a Marketplace copy with the same name is also installed.
 
 ## 0.2.0
 
