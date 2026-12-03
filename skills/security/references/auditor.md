@@ -12,6 +12,6 @@ For each candidate:
 
 Never round `needs_validation` up to `confirmed`. Do not keep a finding at `confirmed` because it looks serious. Do not drop a `needs_validation` record because it is inconvenient.
 
-A candidate whose only outcome is future decryption of recorded ciphertext, or future forgery of a long-lived signature, is transition exposure. Remove it from the finding records. Do not invent a `confirmed` or `needs_validation` verdict for it. A separate classical break that works now is still judged by the rules above. Use [post-quantum.md](post-quantum.md) to tell the two apart.
+A candidate whose only outcome is future decryption of recorded ciphertext, or future forgery where verifier trust is long-lived, is transition exposure. Remove it from the finding records. Do not invent a `confirmed` or `needs_validation` verdict for it. A separate classical break that works now is still judged by the rules above. Use [post-quantum.md](post-quantum.md) to tell the two apart.
 
 Return the revised verdict, the evidence that changed it, and the findings you could not disprove. The parent keeps only those survivors as `confirmed`.

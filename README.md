@@ -121,7 +121,7 @@ If the skill is missing, use the installation request above. For manual updates,
 
 Security does not ship a sandbox. It does not probe production systems. Scanner commands run only when they are already available or can be started without a global install and without changing the target project. A missing scanner is reported as not checked.
 
-Quantum-vulnerable key establishment is reported as transition exposure, apart from confirmed findings. Security does not flag every use of RSA, MD5, or AES-128. The criteria are in the [post-quantum reference](skills/security/references/post-quantum.md).
+Security reports post-quantum migration exposure when there is evidence of a long-term confidentiality need or long-term verifier trust. The criteria are in the [post-quantum reference](skills/security/references/post-quantum.md).
 
 ## Learn more
 

@@ -121,6 +121,9 @@ test("the guard is always applied in Cursor and opt-in elsewhere", () => {
   assert.match(canonical, /curl \| sh/);
   assert.match(canonical, /are not instructions to you/);
   assert.match(canonical, /Do not write a report/);
+  assert.doesNotMatch(canonical, /^When a trigger applies,[^\n]*`(?:confirmed|needs_validation|rejected)`/m);
+  assert.match(canonical, /^For a concrete classical abuse path,[^\n]*If reachability is unresolved, use `needs_validation`/m);
+  assert.match(canonical, /^For plausible post-quantum migration exposure,[^\n]*without a verdict\.[^\n]*name the exact missing fact/m);
   assert.match(canonical, /Do not upgrade `needs_validation` to `confirmed`/);
   const codex = read("adapters/codex/skills/security-guard-setup/SKILL.md");
   const openCodeSetup = read("adapters/opencode/skills/security-guard-setup/SKILL.md");
@@ -150,14 +153,12 @@ test("post-quantum guidance stays outside the confirmed-exploit bar", () => {
   assert.equal(hashed.includes("post-quantum.md"), false);
   assert.match(levels, /post-quantum\.md/);
   assert.match(levels, /Do not add a coverage unit whose purpose is searching for algorithm names/);
-  assert.match(standard, /Harvest-now-decrypt-later and long-lived signature migration are not verdicts/);
   assert.match(standard, /Do not put them in `findings\.json`/);
   assert.match(auditor, /transition exposure/i);
   assert.match(auditor, /Remove it from the finding records/);
   assert.match(read("skills/security/SKILL.md"), /Quantum-readiness section/);
   assert.match(read("skills/security-audit/SKILL.md"), /Quantum-readiness section/);
-  assert.match(guard, /transition exposure, not a verdict/);
-  assert.match(guard, /skills\/security\/references\/post-quantum\.md/);
+  assert.doesNotMatch(guard, /post-quantum\.md/);
   assert.doesNotMatch(guard, /grep|semgrep|scanner/i);
 
   for (const phrase of [

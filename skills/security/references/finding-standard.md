@@ -17,7 +17,7 @@ Never round `needs_validation` up to `confirmed`. A scanner hit, a missing best 
 
 ## Transition exposure
 
-Harvest-now-decrypt-later and long-lived signature migration are not verdicts. Do not put them in `findings.json` and do not give them a Reachability line. A classical break that an attacker can use now, including a broken hash in a security-sensitive use, still uses the verdicts above. When the diff or the scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash, apply [post-quantum.md](post-quantum.md) and keep its results outside the finding records.
+Treat harvest-now-decrypt-later and migration of long-lived verifier trust as transition exposure. Do not put them in `findings.json` and do not give them a Reachability line. A classical break that an attacker can use now, including a broken hash in a security-sensitive use, still uses the verdicts above. When the diff or the scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash, apply [post-quantum.md](post-quantum.md) and keep its results outside the finding records.
 
 ## Report text
 
