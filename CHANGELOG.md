@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.3.0
+
 - Report harvest-now-decrypt-later and long-lived signature migration as transition exposure, separate from confirmed findings. The criteria are in the security skill's post-quantum reference and apply only when the change or audit scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash.
 
 ## 0.2.1
