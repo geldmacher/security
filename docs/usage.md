@@ -141,3 +141,7 @@ Every intensity uses the same standard:
 - if that cannot be decided, the exact missing fact, and the verdict `needs_validation`
 
 `confirmed` means the path was shown and can occur here. `rejected` means it cannot. The readable summary does not add confirmed findings that are absent from the validated JSON.
+
+## Quantum-readiness
+
+A quick review states this in the conversation when the diff has one of those surfaces. A review or an audit adds a Quantum-readiness section to `security-summary.md` when the scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash. Those rows are transition exposure. They are not findings, they have no verdict, and they are not in `findings.json`. When the scope has none of those surfaces, the result says quantum-readiness was not in scope and does not add the section. AES-128 by itself and a hash used only as a cache key or ETag do not warrant a migration entry. Assess short-lived tokens by how long verifiers trust the signing key or trust anchor. The summary still does not add a confirmed finding that the validated JSON does not contain. [Post-quantum criteria](../skills/security/references/post-quantum.md)

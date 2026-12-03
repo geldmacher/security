@@ -30,6 +30,10 @@ Write the note when the current change touches any of these:
 
 ## Note
 
-When a trigger applies, write one to three lines. Name how the issue can be abused, and whether that abuse path can occur in this system: reachability, preconditions, existing mitigations, and relevant configuration. If the system cannot be analyzed far enough to decide, state exactly what is missing and treat the path as potentially exploitable. Use one verdict: `confirmed`, `needs_validation`, or `rejected`. Do not upgrade `needs_validation` to `confirmed`. Do not write a report.
+When a trigger applies, write one to three lines. Do not write a report.
+
+For a concrete classical abuse path, describe the abuse and assess reachability in this system using the preconditions, existing mitigations, and relevant configuration. Use `confirmed` for a shown reachable path and `rejected` for a blocked path. If reachability is unresolved, use `needs_validation`, name the exact missing fact, and treat the path as potentially exploitable. Do not upgrade `needs_validation` to `confirmed`.
+
+For plausible post-quantum migration exposure, give a note without a verdict. When a change uses quantum-vulnerable public-key encryption or key establishment, note future decryption if the evidence shows that the data needs long-term confidentiality and the ciphertext and any corresponding material needed for decryption, such as a public exchange or wrapped key, can be obtained. For quantum-vulnerable signatures, note long-term verifier trust in a signature, signing key, or trust anchor, even for short-lived tokens. When the evidence is incomplete, name the exact missing fact.
 
 This note does not replace an explicit security review.

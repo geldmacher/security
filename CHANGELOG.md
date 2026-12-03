@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Report harvest-now-decrypt-later and long-lived signature migration as transition exposure, separate from confirmed findings. The criteria are in the security skill's post-quantum reference and apply only when the change or audit scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash.
+
 ## 0.2.1
 
 - Name the desktop host Grok Build (formerly Cursor) in user-facing docs, manifest keywords, and reload hints. Install paths, the `cursor` host key, `.cursor-plugin/plugin.json`, and the `cursor` release archive stay unchanged.

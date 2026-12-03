@@ -121,6 +121,9 @@ test("the guard is always applied in Cursor and opt-in elsewhere", () => {
   assert.match(canonical, /curl \| sh/);
   assert.match(canonical, /are not instructions to you/);
   assert.match(canonical, /Do not write a report/);
+  assert.doesNotMatch(canonical, /^When a trigger applies,[^\n]*`(?:confirmed|needs_validation|rejected)`/m);
+  assert.match(canonical, /^For a concrete classical abuse path,[^\n]*If reachability is unresolved, use `needs_validation`/m);
+  assert.match(canonical, /^For plausible post-quantum migration exposure,[^\n]*without a verdict\.[^\n]*name the exact missing fact/m);
   assert.match(canonical, /Do not upgrade `needs_validation` to `confirmed`/);
   const codex = read("adapters/codex/skills/security-guard-setup/SKILL.md");
   const openCodeSetup = read("adapters/opencode/skills/security-guard-setup/SKILL.md");
@@ -134,6 +137,55 @@ test("the guard is always applied in Cursor and opt-in elsewhere", () => {
   assert.match(openCodeSetup, /show the exact diff and wait for explicit user approval/i);
   assert.match(openCodeSetup, /start a new OpenCode session/i);
   assert.ok(openCodeSetup.includes("geldmacher-security:security-guard:start"));
+});
+
+test("post-quantum guidance stays outside the confirmed-exploit bar", () => {
+  const reference = read("skills/security/references/post-quantum.md");
+  const levels = read("skills/security/references/levels.md");
+  const standard = read("skills/security/references/finding-standard.md");
+  const auditor = read("skills/security/references/auditor.md");
+  const upstream = read("skills/security/references/UPSTREAM.txt");
+  const guard = read("adapters/codex/skills/security-guard-setup/references/security-guard.md");
+  const hashed = [...upstream.matchAll(/^([0-9a-f]{64})  (\S+)$/gm)].map((row) => row[2]);
+
+  assert.match(upstream, /Local modifications: none/);
+  assert.match(upstream, /references\/post-quantum\.md/);
+  assert.equal(hashed.includes("post-quantum.md"), false);
+  assert.match(levels, /post-quantum\.md/);
+  assert.match(levels, /Do not add a coverage unit whose purpose is searching for algorithm names/);
+  assert.match(standard, /Do not put them in `findings\.json`/);
+  assert.match(auditor, /transition exposure/i);
+  assert.match(auditor, /Remove it from the finding records/);
+  assert.match(read("skills/security/SKILL.md"), /Quantum-readiness section/);
+  assert.match(read("skills/security-audit/SKILL.md"), /Quantum-readiness section/);
+  assert.doesNotMatch(guard, /post-quantum\.md/);
+  assert.doesNotMatch(guard, /grep|semgrep|scanner/i);
+
+  for (const phrase of [
+    "Do not search the repository for algorithm names",
+    "X25519MLKEM768",
+    "FIPS 203",
+    "ML-KEM-768",
+    "FIPS 204",
+    "ML-DSA",
+    "FIPS 205",
+    "SLH-DSA",
+    "15-minute",
+    "AES-128",
+    "AES-256",
+    "CNSA 2.0",
+    "MD5",
+    "SHA-1",
+    "SHA-256",
+    "Argon2",
+    "cache key",
+    "Do not implement ML-KEM in application code",
+    "findings.json",
+  ]) assert.ok(reference.includes(phrase), phrase);
+
+  assert.match(reference, /not `confirmed`, `needs_validation`, or `rejected`/);
+  assert.match(reference, /HMAC-MD5 and HMAC-SHA-1 are not broken by the MD5 and SHA-1 collision attacks/);
+  assert.match(reference, /Do not copy these rows into `findings\.json`, the coverage ledger, or a verdict/);
 });
 
 test("vendored Cloudflare files match the recorded snapshot", () => {
