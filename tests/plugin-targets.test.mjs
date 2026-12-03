@@ -65,7 +65,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     const second = buildPluginTargets(join(output, "second"));
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       assert.equal(first[target].hash, second[target].hash);
-      for (const asset of ["references/report-schema.json", "references/validate-findings.cjs", "references/RECONNAISSANCE.md", "references/finding-standard.md", "references/UPSTREAM.txt", "references/LICENSE"]) {
+      for (const asset of ["references/report-schema.json", "references/validate-findings.cjs", "references/RECONNAISSANCE.md", "references/finding-standard.md", "references/post-quantum.md", "references/UPSTREAM.txt", "references/LICENSE"]) {
         assert.ok(existsSync(join(first[target].path, "skills/security", asset)), `${target} missing security reference: ${asset}`);
       }
       const root = first[target].path;

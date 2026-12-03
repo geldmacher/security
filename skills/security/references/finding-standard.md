@@ -15,6 +15,10 @@ If the code, configuration, or runtime facts are not enough to decide reachabili
 
 Never round `needs_validation` up to `confirmed`. A scanner hit, a missing best practice, or a guessed deployment setting is not `confirmed`.
 
+## Transition exposure
+
+Harvest-now-decrypt-later and long-lived signature migration are not verdicts. Do not put them in `findings.json` and do not give them a Reachability line. A classical break that an attacker can use now, including a broken hash in a security-sensitive use, still uses the verdicts above. When the diff or the scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash, apply [post-quantum.md](post-quantum.md) and keep its results outside the finding records.
+
 ## Report text
 
 In `findings.json`, put both parts in `description`, using these lines:
@@ -26,4 +30,4 @@ Reachability: not_reachable — <what blocks it>
 Reachability: insufficient — <the exact missing fact>
 ```
 
-Use exactly one line starting with `Reachability:`. `confirmed` uses `reachable`. `rejected` uses `not_reachable`. `needs_validation` uses `insufficient`. `scripts/validate-report.mjs` rejects multiple Reachability lines, other verdict pairings, and JSON that does not satisfy `report-schema.json`. Derive the readable summary from the validated records and use the same verdicts.
+Use exactly one line starting with `Reachability:`. `confirmed` uses `reachable`. `rejected` uses `not_reachable`. `needs_validation` uses `insufficient`. `scripts/validate-report.mjs` rejects multiple Reachability lines, other verdict pairings, and JSON that does not satisfy `report-schema.json`. Derive the finding text in the summary from the validated records and use the same verdicts. A Quantum-readiness section required by post-quantum.md is not one of those records.

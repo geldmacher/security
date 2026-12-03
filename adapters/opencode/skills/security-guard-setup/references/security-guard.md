@@ -27,4 +27,6 @@ Write the note when the current change touches any of these:
 
 When a trigger applies, write one to three lines. Name how the issue can be abused, and whether that abuse path can occur in this system: reachability, preconditions, existing mitigations, and relevant configuration. If the system cannot be analyzed far enough to decide, state exactly what is missing and treat the path as potentially exploitable. Use one verdict: `confirmed`, `needs_validation`, or `rejected`. Do not upgrade `needs_validation` to `confirmed`. Do not write a report.
 
+When the cryptography change is RSA, finite-field Diffie-Hellman, or elliptic-curve key agreement protecting long-lived confidentiality, or a long-lived signature, that part is transition exposure, not a verdict. Follow this plugin's `skills/security/references/post-quantum.md` and keep the note inside the same one to three lines. AES-128, a hash used only as a cache key or ETag, and a short-lived signature token are not that exposure.
+
 This note does not replace an explicit security review.

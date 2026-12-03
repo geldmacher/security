@@ -11,7 +11,7 @@ Read [the finding standard](references/finding-standard.md) once per task. It ap
 
 The always-on security guard still applies. This skill is the explicit pass. It does not replace the user's goal, and it does not change code unless the user asks for a fix. Do not commit, push, or release unless the user separately asks. Do not probe production systems or other live shared services. Do not execute repository code without a sandbox; this plugin does not provide one. If a check needs that execution, record `needs_validation` and name the missing sandbox.
 
-Every result states what was not checked and a confidence of low, medium, or high, with the reason. Quick results stay in the conversation. Review and audit write `findings.json`, validate it, then derive `security-summary.md` from the validated records. Run `node <validator-path> <findings.json-path>` using [the packaged validator](scripts/validate-report.mjs) or `scripts/validate-report.mjs` from the plugin source. If validation fails, correct the records and rerun it. Report any unresolved failure as incomplete. Do not trust unvalidated JSON.
+Every result states what was not checked and a confidence of low, medium, or high, with the reason. Quick results stay in the conversation. Review and audit write `findings.json`, validate it, then derive `security-summary.md` from the validated records and any Quantum-readiness section [levels.md](references/levels.md) requires. Run `node <validator-path> <findings.json-path>` using [the packaged validator](scripts/validate-report.mjs) or `scripts/validate-report.mjs` from the plugin source. If validation fails, correct the records and rerun it. Report any unresolved failure as incomplete. Do not trust unvalidated JSON.
 
 ## Quick
 
