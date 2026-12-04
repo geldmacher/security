@@ -19,7 +19,7 @@ import { checkLinks } from "../scripts/check-links.mjs";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
 
 import { portableSkills } from "./helpers/plugin-surface.mjs";
-import { openCodePortableSkills, openCodeReleaseInstallerSkill, releaseInstallerSkill } from "../scripts/plugin-components.mjs";
+import { openCodePortableSkills } from "../scripts/plugin-components.mjs";
 
 test("packages contain only user documentation, required artwork and target schemas", () => {
   const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
@@ -37,8 +37,8 @@ test("packages contain only user documentation, required artwork and target sche
       ]);
       assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
-      const installer = target === "opencode" ? openCodeReleaseInstallerSkill : releaseInstallerSkill;
-      assert.ok(Object.hasOwn(snapshot, `skills/${installer}/scripts/codex-install.mjs`));
+      assert.equal(Object.keys(snapshot).some((path) => /(?:^|\/)(security-install-release|install-new-release-from-repo)(?:[.\/]|$)/.test(path)), false);
+      assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
     }
   } finally { rmSync(temporary, { recursive: true, force: true }); }
@@ -106,11 +106,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
       assert.deepEqual(openCodeSnapshot, portableSnapshot, `${name} differs in OpenCode`);
     }
-    for (const host of ["cursor", "codex"]) {
-      const legacy = join(first[host].path, "skills", "install-new-release-from-repo");
-      assert.equal(existsSync(join(legacy, "SKILL.md")), false);
-      assert.equal(existsSync(join(legacy, "scripts", "install-release.mjs")), true);
-    }
+
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
     assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), portableSkills.map((name) => `${name}.md`).sort());
     assert.deepEqual(

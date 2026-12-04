@@ -15,7 +15,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parseDocument } from "yaml";
 
-import { OPENCODE_COMPATIBILITY, openCodeCommand } from "../skills/security-install-release/scripts/opencode-config.mjs";
+import { OPENCODE_COMPATIBILITY, openCodeCommand } from "./lib/opencode-config.mjs";
 import { portableSkills, openCodePortableSkills, codexAdapterSkill, opencodeAdapterSkill } from "./plugin-components.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));

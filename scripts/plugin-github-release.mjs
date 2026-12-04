@@ -16,8 +16,8 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, provenanceHosts, publishedAssetNames, sha256, canonicalJson, assetName, receiptForProvenance, validateProvenance, exactKeys, shaField, contentSummary } from "../skills/security-install-release/scripts/release-format.mjs";
-import { releaseManifestPath } from "../skills/security-install-release/scripts/release-archive.mjs";
+import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, provenanceHosts, publishedAssetNames, sha256, canonicalJson, assetName, receiptForProvenance, validateProvenance, exactKeys, shaField, contentSummary } from "./lib/release-format.mjs";
+import { releaseManifestPath } from "./lib/release-archive.mjs";
 import { buildPluginTargets } from "./build-plugin-targets.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
