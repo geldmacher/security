@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.4.0
+
+### Added
+
+- Add a Grok Build marketplace manifest so Security can be installed into a Grok Build account through Customize → Add → From GitHub Repository.
+
 ## 0.3.0
 
 - Report harvest-now-decrypt-later and long-lived signature migration as transition exposure, separate from confirmed findings. The criteria are in the security skill's post-quantum reference and apply only when the change or audit scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash.
