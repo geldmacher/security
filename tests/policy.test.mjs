@@ -6,7 +6,7 @@ import test from "node:test";
 import { parseDocument } from "yaml";
 import { HOSTS } from "../scripts/local-plugin-deploy.mjs";
 import { defaultRoot, parseFrontmatter } from "../scripts/validate-plugin.mjs";
-import { RELEASE_HOSTS } from "../skills/security-install-release/scripts/release-format.mjs";
+import { RELEASE_HOSTS } from "../scripts/lib/release-format.mjs";
 import { portableSkills } from "./helpers/plugin-surface.mjs";
 
 const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
@@ -234,7 +234,7 @@ test("Grok Build desktop keeps the cursor host layout", () => {
   assert.match(installation, /~\/\.cursor\/plugins\/local\/geldmacher-security/);
   assert.match(installation, /\.cursor-plugin\/plugin\.json/);
   assert.match(installation, /\$\{CURSOR_PLUGIN_ROOT\}/);
-  assert.match(installation, /--host cursor/);
+  assert.match(installation, /package key `cursor`/);
   assert.match(installation, /geldmacher-security-cursor-v/);
   for (const appPath of [
     "/Applications/Grok Build.app",

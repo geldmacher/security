@@ -8,21 +8,9 @@ This package targets [OpenCode 2.1.2](https://opencode.ai/changelog) only (`npm`
 
 OpenCode configuration and commands are shared. Merge only this plugin's entries and preserve all unrelated settings, skill paths, and commands. Keep originals in memory for recovery within the same run. Uninstall removes only this plugin's entries and package. Roll back by installing an older GitHub release.
 
-## Install or update from a release
+## Install and update
 
-Use the [latest stable GitHub Release](https://github.com/geldmacher/security/releases/latest). You need Node.js 22 or newer for the release helper.
-
-**Manually:** download `geldmacher-security-opencode-<tag>.zip`, `SHA256SUMS`, and `provenance.json` from the same release, then follow [manual installation](../../docs/installation.md#manual-installation) or [manual update](../../docs/installation.md#manual-update).
-
-**With your agent:** paste this into OpenCode:
-
-> Install the latest stable Security release from https://github.com/geldmacher/security for OpenCode. Follow https://github.com/geldmacher/security/blob/main/docs/installation.md, section "First installation without the skill". Verify the release before installing.
-
-**Update with your agent:**
-
-> @security-install-release Update Security to the latest stable GitHub Release for OpenCode.
-
-`/security-install-release` sends the same request. Start a new OpenCode session after installation. The [installation guide](../../docs/installation.md) covers recovery.
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports OpenCode, or follow the [verified release ZIP instructions](../../docs/installation.md#manual-installation).
 
 ## How skills are selected
 
@@ -32,7 +20,7 @@ OpenCode lists each skill that has a description. Model auto-invocation stays en
 - Type `/security` to run the matching command, which loads the same skill.
 - Type `@security-audit` or `/security-audit` for the full six-phase audit.
 
-The same pair works for `security-install-release` and `security-guard-setup`.
+The same pair works for `security-guard-setup`.
 
 Try a quick review:
 
