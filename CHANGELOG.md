@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Use `/security-install-release` in Grok Build and `$geldmacher-security:security-install-release` in Codex. Older installers can continue to use the previous script address.
+- Document Marketplace installation for Grok Build and Codex alongside verified release installation, and notify the Geldmacher Marketplace after a stable release is published.
+
 ## 0.4.0
 
 ### Added
