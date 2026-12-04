@@ -103,17 +103,15 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
         `${name} differs between Agent Plugins and Cursor`);
       assert.deepEqual(directorySnapshot(join(first.codex.path, "skills", name)), portableSnapshot,
         `${name} differs between Agent Plugins and Codex`);
-      const openCodeName = name === releaseInstallerSkill ? openCodeReleaseInstallerSkill : name;
-      const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", openCodeName));
-      if (name === releaseInstallerSkill) {
-        assert.equal(existsSync(join(first.opencode.path, "skills", name)), false);
-        assert.match(openCodeSnapshot["SKILL.md"].toString(), new RegExp(`^name: ${openCodeName}$`, "m"));
-        portableSnapshot["SKILL.md"] = Buffer.from(portableSnapshot["SKILL.md"].toString().replace(
-          `\nname: ${name}\n`, `\nname: ${openCodeName}\n`,
-        ));
-      }
-      assert.deepEqual(openCodeSnapshot, portableSnapshot, `${openCodeName} differs in OpenCode`);
+      const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
+      assert.deepEqual(openCodeSnapshot, portableSnapshot, `${name} differs in OpenCode`);
     }
+    for (const host of ["cursor", "codex"]) {
+      const legacy = join(first[host].path, "skills", "install-new-release-from-repo");
+      assert.equal(existsSync(join(legacy, "SKILL.md")), false);
+      assert.equal(existsSync(join(legacy, "scripts", "install-release.mjs")), true);
+    }
+    assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
     assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), portableSkills.map((name) => `${name}.md`).sort());
     assert.deepEqual(
       readdirSync(join(first.opencode.path, "commands")).sort(),
