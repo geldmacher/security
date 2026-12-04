@@ -6,7 +6,7 @@ import test from "node:test";
 import { parseDocument } from "yaml";
 import { HOSTS } from "../scripts/local-plugin-deploy.mjs";
 import { defaultRoot, parseFrontmatter } from "../scripts/validate-plugin.mjs";
-import { RELEASE_HOSTS } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
+import { RELEASE_HOSTS } from "../skills/security-install-release/scripts/release-format.mjs";
 import { portableSkills } from "./helpers/plugin-surface.mjs";
 
 const read = (path) => readFileSync(join(defaultRoot, path), "utf8");

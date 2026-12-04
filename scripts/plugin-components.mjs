@@ -1,14 +1,12 @@
-export const releaseInstallerSkill = "install-new-release-from-repo";
-export const openCodeReleaseInstallerSkill = "security-install-release";
+export const releaseInstallerSkill = "security-install-release";
+export const openCodeReleaseInstallerSkill = releaseInstallerSkill;
 
 export const portableSkills = Object.freeze([
-  releaseInstallerSkill,
   "security",
   "security-audit",
+  releaseInstallerSkill,
 ]);
 export const codexAdapterSkill = "security-guard-setup";
 export const opencodeAdapterSkill = "security-guard-setup";
 
-export const openCodePortableSkills = Object.freeze(portableSkills.map((name) => (
-  name === releaseInstallerSkill ? openCodeReleaseInstallerSkill : name
-)));
+export const openCodePortableSkills = portableSkills;

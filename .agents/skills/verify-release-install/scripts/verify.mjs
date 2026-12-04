@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtureRelease, writeCodexDriver } from "../../../../tests/helpers/release-install-fixture.mjs";
-import { verifyRelease } from "../../../../skills/install-new-release-from-repo/scripts/install-release.mjs";
+import { verifyRelease } from "../../../../skills/security-install-release/scripts/install-release.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const evidence = mkdtempSync(join(tmpdir(), "efficiency-release-install-evidence-"));
@@ -49,7 +49,7 @@ try {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, entry.bytes, { mode: entry.mode }); chmodSync(path, entry.mode);
   }
-  installer = join(bootstrap, "skills", "install-new-release-from-repo", "scripts", "install-release.mjs");
+  installer = join(bootstrap, "skills", "security-install-release", "scripts", "install-release.mjs");
   assert.ok(existsSync(installer));
   const ready = spawnSync(process.execPath, [installer, "--help"], { cwd: work, encoding: "utf8" });
   assert.equal(ready.status, 0, ready.stderr);

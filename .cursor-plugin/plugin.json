@@ -34,9 +34,9 @@
   "commands": "./commands/",
   "agents": "./agents/",
   "skills": [
-    "./skills/install-new-release-from-repo/SKILL.md",
     "./skills/security/SKILL.md",
-    "./skills/security-audit/SKILL.md"
+    "./skills/security-audit/SKILL.md",
+    "./skills/security-install-release/SKILL.md"
   ],
   "rules": "./rules/"
 }
