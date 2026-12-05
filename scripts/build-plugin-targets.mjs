@@ -303,7 +303,10 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
       const entrypoint = "skills/security/SKILL.md";
       copyMapped(projectRoot, destination, entrypoint, entrypoint, (text) => text.replace("(references/SKILL.md)", "(references/audit-guide.md)"));
       const levels = `${references}/levels.md`;
-      copyMapped(projectRoot, destination, levels, levels, (text) => text.replace("(SKILL.md)", "(audit-guide.md)"));
+      copyMapped(projectRoot, destination, levels, levels, (text) => text.replace(
+        "[the vendored Cloudflare skill](SKILL.md):",
+        "[the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.",
+      ));
       const inventory = `${references}/UPSTREAM.txt`;
       copyMapped(projectRoot, destination, inventory, inventory, (text) => text.replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md"));
     }

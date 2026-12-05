@@ -105,7 +105,10 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
         nativeSnapshot["references/audit-guide.md"] = nativeSnapshot["references/SKILL.md"];
         delete nativeSnapshot["references/SKILL.md"];
         nativeSnapshot["SKILL.md"] = Buffer.from(String(nativeSnapshot["SKILL.md"]).replace("(references/SKILL.md)", "(references/audit-guide.md)"));
-        nativeSnapshot["references/levels.md"] = Buffer.from(String(nativeSnapshot["references/levels.md"]).replace("(SKILL.md)", "(audit-guide.md)"));
+        nativeSnapshot["references/levels.md"] = Buffer.from(String(nativeSnapshot["references/levels.md"]).replace(
+          /^Follow the six phases in .+$/m,
+          "Follow the six phases in [the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.",
+        ));
         nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(String(nativeSnapshot["references/UPSTREAM.txt"]).replace("  SKILL.md", "  audit-guide.md"));
       }
       assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), nativeSnapshot,
