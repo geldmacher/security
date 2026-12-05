@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
+import { parse } from "yaml";
 import { buildPluginTargets, validateBuiltTarget } from "../scripts/build-plugin-targets.mjs";
 import { checkLinks } from "../scripts/check-links.mjs";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
@@ -99,16 +100,25 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.equal(existsSync(join(first.codex.path, "skills", name, "SKILL.md")), true);
 
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
-      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), portableSnapshot,
+      const nativeSnapshot = { ...portableSnapshot };
+      if (name === "security") {
+        nativeSnapshot["references/audit-guide.md"] = nativeSnapshot["references/SKILL.md"];
+        delete nativeSnapshot["references/SKILL.md"];
+        nativeSnapshot["SKILL.md"] = Buffer.from(String(nativeSnapshot["SKILL.md"]).replace("(references/SKILL.md)", "(references/audit-guide.md)"));
+        nativeSnapshot["references/levels.md"] = Buffer.from(String(nativeSnapshot["references/levels.md"]).replace("(SKILL.md)", "(audit-guide.md)"));
+        nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(String(nativeSnapshot["references/UPSTREAM.txt"]).replace("  SKILL.md", "  audit-guide.md"));
+      }
+      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), nativeSnapshot,
         `${name} differs between Agent Plugins and Cursor`);
-      assert.deepEqual(directorySnapshot(join(first.codex.path, "skills", name)), portableSnapshot,
-        `${name} differs between Agent Plugins and Codex`);
+      const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
+      assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
+      assert.deepEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
       const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
       assert.deepEqual(openCodeSnapshot, portableSnapshot, `${name} differs in OpenCode`);
     }
 
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
-    assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), portableSkills.map((name) => `${name}.md`).sort());
+    assert.equal(existsSync(join(first.cursor.path, "commands")), false);
     assert.deepEqual(
       readdirSync(join(first.opencode.path, "commands")).sort(),
       [...openCodePortableSkills, "security-guard-setup"].map((name) => `${name}.md`).sort(),
@@ -281,16 +291,35 @@ test("built-target validation rejects host leaks and missing portable components
   }
 });
 
-test("built Cursor validation fails closed on command-to-skill name drift", () => {
-  const output = mkdtempSync(join(tmpdir(), "efficiency-target-command-parity-"));
+test("Codex labels public skills and Cursor rejects duplicate command aliases", () => {
+  const output = mkdtempSync(join(tmpdir(), "security-target-skill-selection-"));
   try {
     const built = buildPluginTargets(output);
-    const commandPath = join(built.cursor.path, "commands", "security.md");
-    writeFileSync(commandPath, readFileSync(commandPath, "utf8").replace("name: security", "name: security-drift"));
-    assert.throws(
-      () => validateBuiltTarget(built.cursor.path, "cursor", built.version),
-      /Cursor command names must exactly match portable skill names/,
-    );
+    const expected = {
+      "security": "Security",
+      "security-audit": "Security Audit",
+      "security-guard-setup": "Security Guard Setup",
+    };
+    for (const [name, label] of Object.entries(expected)) {
+      const metadata = `skills/${name}/agents/openai.yaml`;
+      assert.deepEqual(parse(readFileSync(join(built.codex.path, metadata), "utf8")), { interface: { display_name: label } });
+      assert.equal(existsSync(join(built.cursor.path, metadata)), false);
+      assert.equal(existsSync(join(built.opencode.path, metadata)), false);
+    }
+    const references = "skills/security/references";
+    const upstream = readFileSync(join(defaultRoot, references, "SKILL.md"));
+    for (const host of ["cursor", "codex"]) {
+      const bundle = built[host].path;
+      assert.equal(existsSync(join(bundle, references, "SKILL.md")), false);
+      assert.deepEqual(readFileSync(join(bundle, references, "audit-guide.md")), upstream);
+      assert.match(readFileSync(join(bundle, "skills/security/SKILL.md"), "utf8"), /\(references\/audit-guide\.md\)/);
+      assert.match(readFileSync(join(bundle, references, "levels.md"), "utf8"), /\(audit-guide\.md\)/);
+    }
+    assert.deepEqual(readFileSync(join(built.opencode.path, references, "SKILL.md")), upstream);
+    const commands = join(built.cursor.path, "commands");
+    mkdirSync(commands);
+    writeFileSync(join(commands, "security.md"), "---\nname: security\ndescription: Duplicate entry.\n---\n");
+    assert.throws(() => validateBuiltTarget(built.cursor.path, "cursor", built.version), /without command aliases/);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

@@ -9,6 +9,7 @@ import {
   readFileSync,
   realpathSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -37,7 +38,7 @@ const commonFiles = [
 ];
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "commands", "rules", "README.md", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "rules", "README.md", ...commonFiles],
   codex: [".codex-plugin", "README.md", ...commonFiles],
   opencode: commonFiles,
 };
@@ -289,7 +290,22 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
     for (const item of allowed[target]) copyAllowed(projectRoot, destination, item);
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
+      for (const name of [...portableSkills, codexAdapterSkill]) {
+        const metadata = `skills/${name}/agents/openai.yaml`;
+        copyMapped(projectRoot, destination, `targets/codex/${metadata}`, metadata);
+      }
       copyMapped(projectRoot, destination, `${codexAdapterSource}/references/security-guard.md`, "AGENTS.md");
+    }
+    if (target === "cursor" || target === "codex") {
+      const references = "skills/security/references";
+      // Host discovery treats any SKILL.md under skills/ as a possible entrypoint.
+      renameSync(join(destination, references, "SKILL.md"), join(destination, references, "audit-guide.md"));
+      const entrypoint = "skills/security/SKILL.md";
+      copyMapped(projectRoot, destination, entrypoint, entrypoint, (text) => text.replace("(references/SKILL.md)", "(references/audit-guide.md)"));
+      const levels = `${references}/levels.md`;
+      copyMapped(projectRoot, destination, levels, levels, (text) => text.replace("(SKILL.md)", "(audit-guide.md)"));
+      const inventory = `${references}/UPSTREAM.txt`;
+      copyMapped(projectRoot, destination, inventory, inventory, (text) => text.replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md"));
     }
     if (target === "opencode") {
       copyMapped(projectRoot, destination, "targets/opencode/.opencode-plugin", ".opencode-plugin");

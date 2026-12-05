@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
 import { parseDocument } from "yaml";
 import { HOSTS } from "../scripts/local-plugin-deploy.mjs";
@@ -13,28 +13,19 @@ const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
 const entries = (path, extension) => readdirSync(join(defaultRoot, path)).filter((name) => name.endsWith(extension)).sort();
 const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
 
-test("public surface retains portable skills, matching commands, the auditor, and the guard", () => {
+test("public surface retains portable skills, the auditor, and the guard", () => {
   const skills = readdirSync(join(defaultRoot, "skills")).filter((name) => existsSync(join(defaultRoot, "skills", name, "SKILL.md"))).sort();
   assert.deepEqual(skills, portableSkills);
-  assert.deepEqual(entries("commands", ".md"), portableSkills.map((name) => `${name}.md`).sort());
+  assert.equal(existsSync(join(defaultRoot, "commands")), false);
   assert.deepEqual(entries("agents", ".md"), ["security-auditor.md"]);
   assert.deepEqual(entries("rules", ".mdc"), ["security-guard.mdc"]);
   const cursor = JSON.parse(read(".cursor-plugin/plugin.json"));
   assert.deepEqual(cursor.skills, portableSkills.map((name) => `./skills/${name}/SKILL.md`));
+  assert.equal(cursor.commands, undefined);
   assert.equal(JSON.parse(read(".codex-plugin/plugin.json")).skills, "./skills/");
   assert.deepEqual(readdirSync(join(defaultRoot, ".codex-plugin")), ["plugin.json"]);
   assert.deepEqual(readdirSync(join(defaultRoot, "adapters/codex/skills")), ["security-guard-setup"]);
   assert.deepEqual(readdirSync(join(defaultRoot, "adapters/opencode/skills")), ["security-guard-setup"]);
-});
-
-test("Cursor commands resolve to the identically named shared skill", () => {
-  for (const file of entries("commands", ".md")) {
-    const fields = parseFrontmatter(join(defaultRoot, "commands", file));
-    const link = read(`commands/${file}`).match(/\.\.\/skills\/([^/]+)\/SKILL\.md/);
-    assert.ok(link, `${file} must delegate to a skill`);
-    assert.equal(fields.name, basename(file, ".md"));
-    assert.equal(link[1], fields.name);
-  }
 });
 
 test("public skills remain available for implicit selection without file scoping", () => {
