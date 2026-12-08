@@ -39,7 +39,7 @@ const commonFiles = [
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
   cursor: [".cursor-plugin", "agents", "rules", "README.md", ...commonFiles],
-  codex: [".codex-plugin", "README.md", ...commonFiles],
+  codex: [".codex-plugin", "hooks/hooks.json", "README.md", ...commonFiles],
   opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];
@@ -209,14 +209,18 @@ export function validateBuiltTarget(destination, target, version) {
 
   const guidancePath = join(destination, "AGENTS.md");
   if (target === "codex") {
+    if (manifest.hooks !== "./hooks/hooks.json" || !existsSync(join(destination, manifest.hooks))) {
+      throw new Error("Codex target must include its declared Security Guard hook");
+    }
     if (!existsSync(guidancePath) || !lstatSync(guidancePath).isFile() || lstatSync(guidancePath).isSymbolicLink()) {
       throw new Error("Codex target must contain a regular root AGENTS.md security guard file");
     }
     if (!readFileSync(guidancePath).equals(readFileSync(join(destination, responseGuidanceRelative)))) {
       throw new Error("Codex target AGENTS.md differs from canonical security guard");
     }
-  } else if (existsSync(guidancePath)) {
-    throw new Error(`${target} target contains Codex-only AGENTS.md guidance`);
+  } else {
+    if (existsSync(guidancePath)) throw new Error(`${target} target contains Codex-only AGENTS.md guidance`);
+    if (existsSync(join(destination, "hooks"))) throw new Error(`${target} target contains Codex-only hooks`);
   }
   if (existsSync(join(destination, "CLAUDE.md"))) throw new Error(`${target} target contains CLAUDE.md`);
 
@@ -237,6 +241,7 @@ export function validateBuiltTarget(destination, target, version) {
     assertSkills(destination, "skills", [...openCodePortableSkills, opencodeAdapterSkill], "OpenCode");
     if (manifest.skills !== "./skills/") throw new Error("OpenCode target skill path drifted from ./skills/");
     if (manifest.opencodeCompatibility !== OPENCODE_COMPATIBILITY) throw new Error(`OpenCode package must target OpenCode ${OPENCODE_COMPATIBILITY}`);
+    if (manifest.securityGuard !== true) throw new Error("OpenCode release must declare securityGuard: true");
   } else throw new Error(`unsupported target: ${target}`);
 
   if (target === "cursor") {

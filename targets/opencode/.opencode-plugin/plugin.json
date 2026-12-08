@@ -25,5 +25,6 @@
     "opencode"
   ],
   "skills": "./skills/",
-  "opencodeCompatibility": "2.1.2"
+  "opencodeCompatibility": "2.1.2",
+  "securityGuard": true
 }

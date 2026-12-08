@@ -280,7 +280,7 @@ test("rejects unsupported or incomplete Codex manifest fields", async () => {
       delete manifest.interface.category;
     });
     const failures = validateCodexPlugin(root).join("\n");
-    assert.match(failures, /unsupported field hooks/);
+    assert.match(failures, /hooks must declare \.\/hooks\/hooks\.json/);
     assert.match(failures, /missing non-empty string field category/);
   });
 });

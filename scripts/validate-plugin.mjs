@@ -32,7 +32,7 @@ const componentPredicates = {
   rules: (file) => [".md", ".mdc"].includes(extname(file)),
 };
 const codexManifestKeys = new Set([
-  "id", "name", "version", "description", "skills", "apps", "mcpServers",
+  "id", "name", "version", "description", "skills", "apps", "mcpServers", "hooks",
   "interface", "author", "homepage", "repository", "license", "keywords",
 ]);
 const codexInterfaceKeys = new Set([
@@ -528,6 +528,9 @@ export function validateCodexPlugin(root = defaultRoot) {
   if (manifest.skills !== "./skills/") {
     failures.push("plugin.json: skills must declare the root ./skills/ directory");
   }
+  if ("hooks" in manifest && manifest.hooks !== "./hooks/hooks.json") {
+    failures.push("plugin.json: hooks must declare ./hooks/hooks.json");
+  }
   for (const unsupported of ["apps", "mcpServers"]) {
     if (unsupported in manifest) failures.push(`plugin.json: ${unsupported} is outside this plugin's declared surface`);
   }
@@ -750,7 +753,7 @@ export function validateRepositoryPolicy(root = defaultRoot) {
   for (const field of ["hooks", "mcpServers"]) {
     if (field in manifest) failures.push(`Cursor plugin must not declare ${field}`);
   }
-  for (const field of ["hooks", "mcpServers", "apps"]) {
+  for (const field of ["mcpServers", "apps"]) {
     if (field in codexManifest) failures.push(`Codex plugin must not declare ${field}`);
   }
 

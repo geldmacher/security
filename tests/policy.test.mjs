@@ -92,7 +92,7 @@ test("review names the scanners and does not install them globally", () => {
   assert.match(levels, /Do not execute the target project's code/);
 });
 
-test("the guard is always applied in Cursor and opt-in elsewhere", () => {
+test("the hosts share the same guard text and preserve legacy reference cleanup", () => {
   const rule = read("rules/security-guard.mdc");
   const canonical = read("adapters/codex/skills/security-guard-setup/references/security-guard.md");
   const opencode = read("adapters/opencode/skills/security-guard-setup/references/security-guard.md");

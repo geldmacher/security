@@ -70,7 +70,7 @@ The Codex manifest uses the documented `./skills/` root and `.codex-plugin` cont
 
 The OpenCode manifest sets `opencodeCompatibility` to `2.1.2` and discovers `./skills/`. Its command files are generated from the skill descriptions, including the OpenCode setup skill maintained under `adapters/opencode/skills`. They load the skill by id and do not copy the Grok Build command text. The package does not contain `CLAUDE.md`, a root `AGENTS.md`, Grok Build rules, or the Codex bundle.
 
-The builder copies the Codex setup skill's canonical guard to that package's root `AGENTS.md`. Built-target validation rejects missing or changed guidance and leakage of that root file into the other targets. The policy contract keeps the guard text equal to Grok Build's rule. Global use is a separate approved patch. See [the optional security guard](installation.md#optional-persistent-security-guard).
+The builder copies the canonical guard to the Codex package's root `AGENTS.md`. Its `SessionStart` hook reads that file via `PLUGIN_ROOT`. The OpenCode bundle declares `securityGuard: true` for the Marketplace server adapter, which reads the guard bundled with the setup skill. The policy contract keeps both copies equal to Grok Build's rule. See [guard activation](installation.md#security-guard).
 
 On Agent Plugins clients other than Grok Build, Codex, or OpenCode, the portable skills stay host-neutral. They do not assume Grok Build rules (`.cursor/rules`), Codex global files, or OpenCode config paths. Unknown host integration is unverified.
 
