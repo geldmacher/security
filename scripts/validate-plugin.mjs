@@ -634,8 +634,9 @@ export function validateOpenCodePackage(root) {
         continue;
       }
       const text = readFileSync(skillPath, "utf8");
-      if (/opencode\/autoinvoke|disable-model-invocation|opencode\/slash/.test(text)) {
-        failures.push(`${name}: OpenCode skill must stay auto-invocable and must not use removed slash metadata`);
+      const explicit = /^disable-model-invocation: true$/m.test(text);
+      if (explicit !== (name === "security-install-release") || /opencode\/autoinvoke|opencode\/slash/.test(text)) {
+        failures.push(`${name}: OpenCode invocation policy differs from the packaged skill contract`);
       }
       const document = parseDocument(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "");
       const metadata = document.toJS();

@@ -2,4 +2,5 @@
 export const portableSkills = Object.freeze([
   "security",
   "security-audit",
+  "security-install-release",
 ]);

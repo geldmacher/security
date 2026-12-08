@@ -39,7 +39,10 @@ test("packages contain only user documentation, required artwork and target sche
       ]);
       assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
-      assert.equal(Object.keys(snapshot).some((path) => /(?:^|\/)(security-install-release|install-new-release-from-repo)(?:[.\/]|$)/.test(path)), false);
+      assert.equal(Object.hasOwn(snapshot, "skills/security-install-release/SKILL.md"), true);
+      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
+      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/scripts/install-release.mjs"),
+        target === "cursor" || target === "codex");
       assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
     }
@@ -112,13 +115,18 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
         ));
         nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(String(nativeSnapshot["references/UPSTREAM.txt"]).replace("  SKILL.md", "  audit-guide.md"));
       }
-      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), nativeSnapshot,
+      const explicitSkill = name === "security-install-release";
+      const withInvocationPolicy = (snapshot) => explicitSkill ? {
+        ...snapshot,
+        "SKILL.md": Buffer.from(String(snapshot["SKILL.md"]).replace(/^---\n/, "---\ndisable-model-invocation: true\n")),
+      } : snapshot;
+      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), withInvocationPolicy(nativeSnapshot),
         `${name} differs between Agent Plugins and Cursor`);
       const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
       assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
       assert.deepEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
       const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
-      assert.deepEqual(openCodeSnapshot, portableSnapshot, `${name} differs in OpenCode`);
+      assert.deepEqual(openCodeSnapshot, withInvocationPolicy(portableSnapshot), `${name} differs in OpenCode`);
     }
 
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
