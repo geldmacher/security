@@ -24,6 +24,7 @@
     "codex"
   ],
   "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Security",
     "shortDescription": "Find issues that can be abused in this system.",

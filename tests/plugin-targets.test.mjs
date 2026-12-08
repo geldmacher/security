@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -128,6 +129,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     );
     const opencodeManifest = JSON.parse(readFileSync(join(first.opencode.path, ".opencode-plugin", "plugin.json"), "utf8"));
     assert.equal(opencodeManifest.opencodeCompatibility, "2.1.2");
+    assert.equal(opencodeManifest.securityGuard, true);
     assert.equal(opencodeManifest.skills, "./skills/");
     const opencodeCommand = readFileSync(join(first.opencode.path, "commands", "security.md"), "utf8");
     assert.match(opencodeCommand, /Load the `security` skill/);
@@ -180,6 +182,19 @@ test("built target validation rejects missing, changed or leaked Codex security 
     const built = buildPluginTargets(join(output, "targets"));
     const guidance = join(built.codex.path, "AGENTS.md");
     const original = readFileSync(guidance);
+    const hookFile = join(built.codex.path, "hooks/hooks.json");
+    const sessionStart = JSON.parse(readFileSync(hookFile, "utf8")).hooks.SessionStart;
+    const matcher = new RegExp(sessionStart[0].matcher);
+    for (const source of ["startup", "clear", "compact"]) assert.match(source, matcher);
+    for (const source of ["resume", "fork"]) assert.doesNotMatch(source, matcher);
+    const outputBytes = execSync(sessionStart[0].hooks[0].command, {
+      cwd: output,
+      env: { ...process.env, PLUGIN_ROOT: built.codex.path },
+    });
+    assert.deepEqual(JSON.parse(outputBytes).hookSpecificOutput, {
+      hookEventName: "SessionStart",
+      additionalContext: original.toString("utf8"),
+    });
     rmSync(guidance);
     assert.throws(() => validateBuiltTarget(built.codex.path, "codex", built.version), /regular root AGENTS.md/);
     mkdirSync(guidance);
@@ -193,6 +208,8 @@ test("built target validation rejects missing, changed or leaked Codex security 
       writeFileSync(join(built[target].path, "AGENTS.md"), original);
       assert.throws(() => validateBuiltTarget(built[target].path, target, built.version), /AGENTS.md/);
     }
+    rmSync(hookFile);
+    assert.throws(() => validateBuiltTarget(built.codex.path, "codex", built.version), /declared Security Guard hook/);
   } finally { rmSync(output, { recursive: true, force: true }); }
 });
 
