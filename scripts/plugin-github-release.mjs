@@ -655,15 +655,46 @@ function localTagCommit(root, runner, tag) {
   return commit;
 }
 
-function assertGitHubReady(root, runner) {
+function redactGitHubAccessText(value) {
+  return String(value ?? "")
+    .replace(/[A-Za-z][A-Za-z0-9+.-]*:\/\/\S+/g, "[redacted-url]")
+    .replace(/\bgit@[^\s]+/g, "[redacted-url]")
+    .replace(/\bPermission to \S+/gi, "Permission to [redacted]")
+    .replace(/\b(?:ghp_|github_pat_|ghs_|gho_|ghu_|ghr_)[A-Za-z0-9_]+/g, "[redacted]")
+    .replace(/x-access-token:\S+/gi, "x-access-token:[redacted]");
+}
+
+export function assertGitHubReady(root, runner = defaultRunner) {
+  const repository = normalizeRepository(git(root, ["remote", "get-url", "origin"], runner));
   const auth = ghResult(runner, ["auth", "status", "--hostname", "github.com"], root);
-  const api = ghResult(runner, ["api", "user", "--hostname", "github.com", "--silent"], root);
-  const apiMessage = `${api.stderr}\n${api.stdout}`.trim();
+  const api = ghResult(runner, ["api", `repos/${repository}`, "--hostname", "github.com"], root);
+  const apiMessage = redactGitHubAccessText(`${api.stderr}\n${api.stdout}`.trim());
   if (api.status !== 0 && /connect|network|resolve|timed? out|unreachable/i.test(apiMessage)) {
     throw new Error(`GitHub is unreachable from this release environment: ${apiMessage}`);
   }
-  if (auth.status !== 0) throw new Error(`GitHub authentication failed: ${(auth.stderr || auth.stdout).trim()}`);
+  if (auth.status !== 0) throw new Error(`GitHub authentication failed: ${redactGitHubAccessText((auth.stderr || auth.stdout).trim())}`);
   if (api.status !== 0) throw new Error(`GitHub API access failed: ${apiMessage}`);
+  let document;
+  try {
+    document = JSON.parse(api.stdout);
+  } catch (error) {
+    throw new Error(`GitHub API access failed: ${apiMessage || error.message}`);
+  }
+  const permissions = document?.permissions;
+  const declaredWrite = permissions?.push === true || permissions?.maintain === true || permissions?.admin === true;
+  if (declaredWrite) return;
+  const probe = runner("git", [
+    "push", "--dry-run", "--porcelain", "origin", "HEAD:refs/heads/dg-release-readiness-probe",
+  ], {
+    cwd: root,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+  });
+  if (probe.status === 0) return;
+  const probeMessage = redactGitHubAccessText(`${probe.stderr}\n${probe.stdout}`.trim());
+  if (/connect|network|resolve|timed? out|unreachable/i.test(probeMessage)) {
+    throw new Error(`GitHub is unreachable from this release environment: ${probeMessage}`);
+  }
+  throw new Error(`GitHub credentials lack write access to ${repository}; releases need contents:write`);
 }
 
 function assertCommitIdentity(root, runner) {
