@@ -22,6 +22,7 @@ import { buildPluginTargets } from "../scripts/build-plugin-targets.mjs";
 import {
   PLUGIN_NAME,
   canonicalJson,
+  assertGitHubReady,
   completeRelease,
   createReleaseCut,
   defaultRunner,
@@ -239,9 +240,17 @@ function publicationRunner(prepared, {
   return { runner, calls };
 }
 
+function repositoryPermissionBody(permission) {
+  if (permission === "app" || permission === "probe-denied") {
+    return { permissions: { admin: false, maintain: false, push: false, triage: false, pull: false } };
+  }
+  return { permissions: { admin: false, maintain: false, push: true, pull: true } };
+}
+
 function completeReleaseRunner(item, {
   authenticated = true,
   apiReachable = true,
+  repositoryPermission = "push",
   commitFails = false,
   pushFails = false,
   partialMainAfterCommit = false,
@@ -260,7 +269,7 @@ function completeReleaseRunner(item, {
     set pushFails(value) { pushFails = value; },
   };
   const runner = (command, args, options = {}) => {
-    calls.push([command, [...args]]);
+    calls.push([command, [...args], options]);
     if (command === "git" && args[0] === "fetch") return { status: 0, stdout: "", stderr: "" };
     if (command === "git" && args[0] === "commit") {
       if (commitFails) return { status: 1, stdout: "", stderr: "commit hook rejected release" };
@@ -275,6 +284,16 @@ function completeReleaseRunner(item, {
       const tag = args.find((value) => value.startsWith("refs/tags/"))?.replace(/\^\{\}$/, "");
       return { status: 0, stdout: remoteTag ? `${remoteTag}\t${tag}\n` : "", stderr: "" };
     }
+    if (command === "git" && args[0] === "push" && args.includes("--dry-run")) {
+      if (repositoryPermission === "probe-denied") {
+        return {
+          status: 1,
+          stdout: "",
+          stderr: "remote: Permission to geldmacher/security.git denied to integration.\nfatal: The requested URL returned error: 403\n",
+        };
+      }
+      return { status: 0, stdout: "*\tHEAD:refs/heads/dg-release-readiness-probe\t[new branch]\nDone\n", stderr: "" };
+    }
     if (command === "git" && args[0] === "push") {
       if (pushFails) return { status: 1, stdout: "", stderr: "atomic push rejected" };
       remoteMain = git(item.repository, "rev-parse", "HEAD");
@@ -286,9 +305,11 @@ function completeReleaseRunner(item, {
     if (args[0] === "auth") return authenticated
       ? { status: 0, stdout: "authenticated\n", stderr: "" }
       : { status: 1, stdout: "", stderr: "authentication failed" };
-    if (args[0] === "api") return apiReachable
-      ? { status: 0, stdout: "", stderr: "" }
-      : { status: 1, stdout: "", stderr: "error connecting to api.github.com" };
+    if (args[0] === "api") {
+      if (!apiReachable) return { status: 1, stdout: "", stderr: "error connecting to api.github.com" };
+      if (repositoryPermission === "unauthorized") return { status: 1, stdout: "", stderr: "HTTP 401: Bad credentials" };
+      return { status: 0, stdout: JSON.stringify(repositoryPermissionBody(repositoryPermission)), stderr: "" };
+    }
     if (args[0] === "release" && args[1] === "view") return releaseView
       ? { status: 0, stdout: JSON.stringify(releaseView), stderr: "" }
       : { status: 1, stdout: "", stderr: "release not found" };
@@ -483,6 +504,45 @@ test("complete release restores its changelog cut and preserves user changes whe
     assert.equal(git(item.repository, "rev-parse", "HEAD"), originalHead);
     assert.equal(git(item.repository, "diff", "--cached", "--name-only"), "");
     assert.equal(stub.calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
+  } finally {
+    rmSync(item.fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test("GitHub readiness accepts declared push access or a dry-run receive-pack and rejects denied or missing credentials", () => {
+  const item = repositoryFixture();
+  const writeError = /GitHub credentials lack write access to geldmacher\/security; releases need contents:write/;
+  const probeArgs = ["push", "--dry-run", "--porcelain", "origin", "HEAD:refs/heads/dg-release-readiness-probe"];
+  const probeCall = (stub) => stub.calls.find(([command, args]) => command === "git" && args[0] === "push" && args.includes("--dry-run"));
+  try {
+    const pat = completeReleaseRunner(item);
+    assert.doesNotThrow(() => assertGitHubReady(item.repository, pat.runner));
+    const apiCall = pat.calls.find(([command, args]) => command === "gh" && args[0] === "api");
+    assert.ok(apiCall);
+    assert.equal(apiCall[1][1], "repos/geldmacher/security");
+    assert.equal(apiCall[1].includes("user"), false);
+    assert.equal(probeCall(pat), undefined);
+
+    const app = completeReleaseRunner(item, { repositoryPermission: "app" });
+    assert.doesNotThrow(() => assertGitHubReady(item.repository, app.runner));
+    const appProbe = probeCall(app);
+    assert.deepEqual(appProbe[1], probeArgs);
+    assert.equal(appProbe[2].env.GIT_TERMINAL_PROMPT, "0");
+
+    const denied = completeReleaseRunner(item, { repositoryPermission: "probe-denied" });
+    assert.throws(() => assertGitHubReady(item.repository, denied.runner), (error) => {
+      assert.match(error.message, writeError);
+      assert.doesNotMatch(error.message, /https?:|git@|x-access-token|denied to/i);
+      return true;
+    });
+
+    const unauthenticated = completeReleaseRunner(item, { authenticated: false });
+    assert.throws(() => assertGitHubReady(item.repository, unauthenticated.runner), /GitHub authentication failed/);
+    assert.equal(probeCall(unauthenticated), undefined);
+
+    const invalid = completeReleaseRunner(item, { repositoryPermission: "unauthorized" });
+    assert.throws(() => assertGitHubReady(item.repository, invalid.runner), /GitHub API access failed: HTTP 401: Bad credentials/);
+    assert.equal(probeCall(invalid), undefined);
   } finally {
     rmSync(item.fixtureRoot, { recursive: true, force: true });
   }
