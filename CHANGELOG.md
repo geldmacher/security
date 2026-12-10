@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - Require repository write access before publishing a GitHub release. Declared push, maintain, or admin permission is enough. App installation tokens report those flags as false, so the check confirms write access with a dry-run receive-pack that creates no branch. A token that cannot write stops before a tag or release is created.
+- Refresh the vendored Cloudflare security-audit skill to commit `b76cf16`. A full audit follows its unit review by default, and a requested review of one change can use its diff review. The six-phase method remains when you ask for a coverage ledger, sandboxed reproduction, or that method by name. Oh My Pi reviewer files are not included.
 
 ## 0.8.1
 
