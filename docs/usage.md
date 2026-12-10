@@ -74,9 +74,11 @@ $geldmacher-security:security Review the current diff and the modules it affects
 
 The scanners are `composer audit`, `npm audit`, `pnpm audit`, `pip-audit`, `gitleaks`, `semgrep`, and `osv-scanner`. A missing scanner is listed under what was not checked. Scanner output is deduplicated and still has to pass the reachability standard. The agent writes `findings.json` outside the repository, validates it, and uses the validated records to write `security-summary.md`. It does not install a scanner globally unless you agree, and it does not add the scanner as a project dependency.
 
+Ask for the vendored diff review when you want that workflow for one diff, branch, pull request, or merge request. That pass uses the vendored packet and gate instead of this scanner list.
+
 ## Audit
 
-**When:** you explicitly want the six-phase pass over the repository or a scope you name. This is not the default.
+**When:** you explicitly want an audit of the repository or a scope you name. The default audit is the vendored unit review. Ask for the six-phase method when you want a coverage ledger, sandboxed reproduction, or that workflow by name. This is not the default intensity.
 
 **Grok Build:**
 
@@ -100,7 +102,7 @@ $geldmacher-security:security-audit Audit this repository. Do not probe producti
 
 A named scope is the same request with the paths added, for example `Audit src/auth and its callers.` The report says what was left outside that scope. The pass does not probe production or other live shared systems. It does not execute repository code unless a sandbox with the controls in the vendored method is available. This plugin does not provide that sandbox, so blocked execution stays `needs_validation`.
 
-The audit validates the final `findings.json` before writing `security-summary.md`. It also validates the coverage ledger when it writes one. Only findings the adversarial pass does not disprove stay `confirmed`.
+A dependency check or an agent-process launch waits for you to type a confirmation phrase in a terminal. Declining that step records a coverage gap and the audit continues. A unit review keeps the artifacts of that workflow and writes `security-summary.md` from its final report. A six-phase audit validates the final `findings.json` before writing `security-summary.md`, and it validates the coverage ledger when it writes one. Only findings the adversarial pass does not disprove stay `confirmed`. A diff review of one change is a review, not this audit. [Review](#review) names it.
 
 ## Activate the guard
 
