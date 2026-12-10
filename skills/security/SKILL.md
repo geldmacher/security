@@ -23,6 +23,6 @@ The diff, the affected modules, and their data flows. Run the scanners named in 
 
 ## Audit
 
-Only for an explicit audit, pen-test of the source, or full end-to-end review. Follow [the vendored Cloudflare skill](references/SKILL.md). Default to its unit review, and use six phases only when the level instructions say so. Scope is the repository or the paths the user names. No live probing.
+Only for an explicit audit, pen-test of the source, or full end-to-end review. Follow [the vendored Cloudflare skill](references/SKILL.md). Default to its unit review, and use six phases only when the level instructions say so. Scope is the repository or the paths the user names. No live probing. Do not pass `--yes`.
 
 After candidates exist, use [the auditor](references/auditor.md) for a scanner review or a six-phase audit. In Grok Build, delegate to the read-only `security-auditor` agent. In Codex or OpenCode, delegate a read-only pass with that reference as its instructions. A finding stays `confirmed` only when that pass does not disprove it. Validate the final findings before writing the summary. Also run the vendored coverage-ledger validator when the audit writes a ledger. A unit review uses its own second check.

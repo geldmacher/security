@@ -102,7 +102,7 @@ $geldmacher-security:security-audit Audit this repository. Do not probe producti
 
 A named scope is the same request with the paths added, for example `Audit src/auth and its callers.` The report says what was left outside that scope. The pass does not probe production or other live shared systems. It does not execute repository code unless a sandbox with the controls in the vendored method is available. This plugin does not provide that sandbox, so blocked execution stays `needs_validation`.
 
-A unit review keeps the artifacts of that workflow and writes `security-summary.md` from its final report. A six-phase audit validates the final `findings.json` before writing `security-summary.md`, and it validates the coverage ledger when it writes one. Only findings the adversarial pass does not disprove stay `confirmed`. A diff review of one change is a review, not this audit. [Review](#review) names it.
+A dependency check or an agent-process launch waits for you to type a confirmation phrase in a terminal. Declining that step records a coverage gap and the audit continues. A unit review keeps the artifacts of that workflow and writes `security-summary.md` from its final report. A six-phase audit validates the final `findings.json` before writing `security-summary.md`, and it validates the coverage ledger when it writes one. Only findings the adversarial pass does not disprove stay `confirmed`. A diff review of one change is a review, not this audit. [Review](#review) names it.
 
 ## Activate the guard
 
