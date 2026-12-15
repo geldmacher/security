@@ -11,6 +11,7 @@ Check that OpenCode install and uninstall preserve unrelated settings and comman
 - [ ] Confirm Unreleased notes explain the shipped behavior and limitations. Preserve historical entries and receipts.
 - [ ] Invoke the [repository release procedure](../.agents/skills/release-plugin/SKILL.md) explicitly. This authorizes its complete release workflow; installation, deployment and runtime evaluations remain separate assignments.
 - [ ] Review the resulting commit, tag, asset hashes, provenance receipt and downloaded GitHub read-back. A failed or incomplete release is not success and is not repaired by overwriting remote assets.
+- [ ] Keep GitHub Release publication separate from marketplace catalog synchronization. Maintain repository variable `MARKETPLACE_APP_CLIENT_ID` and secret `MARKETPLACE_APP_PRIVATE_KEY` for `.github/workflows/notify-marketplace.yml`, which dispatches `sync-marketplace.yml` on `geldmacher/marketplace` `main` (`actions:write`) after a stable release is published. Do not invoke `workflow_dispatch` (`gh workflow run`) against `geldmacher/marketplace`, hand-edit the catalog, or poll with `cursor[bot]`. Report any failed catalog-sync run with its run URL and conclusion without bumping or republishing; a human with `actions:write` retries `sync-marketplace.yml` on `geldmacher/marketplace` `main`.
 
 See [release validation](release-validation.md) for the mechanism and its failure boundaries. The release script owns commits, lightweight tags, atomic pushes and publication; do not duplicate these operations manually.
 
@@ -30,4 +31,4 @@ Useful instruction cases include a diff that does not touch a trigger, a depende
 - [ ] For security-guard changes, inspect the active AGENTS file, review the exact marked-block diff, preserve unrelated content, and obtain explicit approval. Verify a real change in a new task or session. The setup is an agent instruction workflow; repository tests do not execute its global edits.
 - [ ] Report missing or unexecuted evidence explicitly, including untested clients/platforms, last-response binding where the bounded smoke does not exercise it, and unmeasured whole-task cost or comprehension effects.
 
-A normal repository check creates no publication or host-activation claim. Keep repository, packaged CLI, native runtime and publication results separate in the release report.
+A normal repository check creates no publication or host-activation claim. Keep repository, packaged CLI, native runtime, publication, and marketplace catalog-sync results separate in the release report.

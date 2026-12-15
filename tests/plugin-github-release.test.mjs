@@ -385,14 +385,82 @@ test("release Skill is explicit-only and stays in parity with the Cursor command
   const output = mkdtempSync(join(tmpdir(), "efficiency-release-surface-test-"));
   try {
     const built = buildPluginTargets(output);
-    for (const target of [built["agent-plugins"].path, built.cursor.path, built.codex.path]) {
+    for (const target of [built["agent-plugins"].path, built.cursor.path, built.codex.path, built.opencode.path]) {
       assert.equal(existsSync(join(target, ".agents", "skills", "release-plugin")), false);
       assert.equal(existsSync(join(target, ".cursor", "commands", "release-plugin.md")), false);
       assert.equal(existsSync(join(target, "scripts", "plugin-github-release.mjs")), false);
+      assert.equal(existsSync(join(target, ".github", "workflows", "notify-marketplace.yml")), false);
     }
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
+});
+
+test("marketplace notification workflow dispatches with actions:write, never grants contents:write, and stays separate from release publication", () => {
+  const root = join(import.meta.dirname, "..");
+  const workflowPath = join(root, ".github", "workflows", "notify-marketplace.yml");
+  const workflowText = readFileSync(workflowPath, "utf8");
+  const document = parseDocument(workflowText, { uniqueKeys: true });
+  assert.deepEqual(document.errors, []);
+
+  const workflow = document.toJS();
+  assert.deepEqual(workflow.on, { release: { types: ["published"] } });
+  assert.equal(workflow.on.workflow_dispatch, undefined);
+  assert.deepEqual(workflow.permissions, {});
+
+  const jobNames = Object.keys(workflow.jobs ?? {});
+  assert.deepEqual(jobNames, ["sync"]);
+  const syncJob = workflow.jobs.sync;
+  assert.equal(syncJob.permissions, undefined);
+  assert.equal(syncJob.if, "github.event.release.draft == false && github.event.release.prerelease == false");
+  assert.equal(Array.isArray(syncJob.steps), true);
+  assert.equal(syncJob.steps.length, 2);
+
+  const [tokenStep, dispatchStep] = syncJob.steps;
+  assert.equal(tokenStep.id, "marketplace-token");
+  assert.match(tokenStep.uses, /^actions\/create-github-app-token@[0-9a-f]{40}$/);
+  assert.deepEqual(tokenStep.with, {
+    "client-id": "${{ vars.MARKETPLACE_APP_CLIENT_ID }}",
+    "private-key": "${{ secrets.MARKETPLACE_APP_PRIVATE_KEY }}",
+    owner: "geldmacher",
+    repositories: "marketplace",
+    "permission-actions": "write",
+  });
+  assert.equal("permission-contents" in tokenStep.with, false);
+  assert.doesNotMatch(workflowText, /permission-contents|contents:\s*write|sync_marketplace\.py|git\s+push/i);
+
+  assert.deepEqual(dispatchStep.env, {
+    GH_TOKEN: "${{ steps.marketplace-token.outputs.token }}",
+  });
+  assert.equal(
+    dispatchStep.run.trim(),
+    "gh workflow run sync-marketplace.yml --repo geldmacher/marketplace --ref main",
+  );
+
+  const releaseScript = readFileSync(join(root, "scripts", "plugin-github-release.mjs"), "utf8");
+  assert.doesNotMatch(releaseScript, /sync-marketplace\.yml|workflow_dispatch|gh workflow run|geldmacher\/marketplace/);
+
+  const skill = readFileSync(join(root, ".agents", "skills", "release-plugin", "SKILL.md"), "utf8");
+  assert.match(skill, /\.github\/workflows\/notify-marketplace\.yml/);
+  assert.match(skill, /workflow_dispatch/);
+  assert.match(skill, /hand-edit the marketplace catalog/i);
+  assert.match(skill, /Do not poll .*cursor\[bot\]/i);
+  assert.match(skill, /run URL and conclusion/i);
+  assert.match(skill, /never .*bump the version or republish .*catalog synchronization failed/is);
+
+  const command = readFileSync(join(root, ".cursor", "commands", "release-plugin.md"), "utf8");
+  assert.match(command, /\.github\/workflows\/notify-marketplace\.yml/);
+  assert.match(command, /workflow_dispatch/);
+
+  const checklist = readFileSync(join(root, "docs", "release-checklist.md"), "utf8");
+  assert.match(checklist, /\.github\/workflows\/notify-marketplace\.yml/);
+  assert.match(checklist, /run URL and conclusion/i);
+
+  const validationDoc = readFileSync(join(root, "docs", "release-validation.md"), "utf8");
+  assert.match(validationDoc, /\.github\/workflows\/notify-marketplace\.yml/);
+  assert.match(validationDoc, /permission-actions:\s*write/);
+  assert.match(validationDoc, /permission-contents:\s*write/);
+  assert.match(validationDoc, /cursor\[bot\]/);
 });
 
 test("complete release commits every validated non-ignored change and publishes one verified release", () => {
