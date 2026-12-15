@@ -65,6 +65,29 @@ test("the security skill stays a short router onto the finding standard and leve
   assert.match(read("skills/security-audit/SKILL.md"), /audit intensity of \[security\]/);
 });
 
+test("only explicit report paths require preparation and a final check", () => {
+  const skill = read("skills/security/SKILL.md");
+  const levels = read("skills/security/references/levels.md");
+  for (const text of [skill, levels]) {
+    const quick = text.split("## Quick\n")[1].split("## Review\n")[0];
+    assert.match(quick, /Do not run scanners/);
+    assert.doesNotMatch(quick, /--prepare|--final/);
+  }
+  for (const [text, level] of [
+    [skill, "<level>"],
+    [levels.split("## Review\n")[1].split("## Audit\n")[0], "review"],
+    [levels.split("## Audit\n")[1], "audit"],
+    [read("skills/security-audit/SKILL.md"), "audit"],
+  ]) {
+    const start = text.indexOf("--prepare " + level);
+    assert.ok(start >= 0 && text.indexOf("--final " + level) > start, level);
+  }
+  const review = levels.split("## Review\n")[1].split("## Audit\n")[0];
+  assert.match(review, /fresh UUID/);
+  assert.match(review, /run_id.*run-metadata\.json/);
+  assert.deepEqual(Object.keys(JSON.parse(read("hooks/hooks.json")).hooks), ["SessionStart"]);
+});
+
 test("review and audit preserve user authority and the verdict bar", () => {
   const security = read("skills/security/SKILL.md");
   const standard = read("skills/security/references/finding-standard.md");
@@ -97,7 +120,8 @@ test("the hosts share the same guard text and preserve legacy reference cleanup"
   const canonical = read("adapters/codex/skills/security-guard-setup/references/security-guard.md");
   const opencode = read("adapters/opencode/skills/security-guard-setup/references/security-guard.md");
   assert.equal(parseFrontmatter(join(defaultRoot, "rules/security-guard.mdc")).alwaysApply, true);
-  assert.equal(body(rule), canonical.trim());
+  assert.ok(Buffer.byteLength(canonical, "utf8") <= 1800, "guard exceeds the 1,800 byte context budget");
+  assert.equal(rule.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\r?\n/, ""), canonical);
   assert.equal(canonical, opencode);
   for (const trigger of [
     "dependency or lockfile",
@@ -109,7 +133,14 @@ test("the hosts share the same guard text and preserve legacy reference cleanup"
     "CI/CD or deployment",
     "network egress or SSRF",
   ]) assert.ok(canonical.includes(trigger), trigger);
-  assert.match(canonical, /curl \| sh/);
+  assert.match(canonical, /secrets out of code, logs, chat and commits/);
+  assert.match(canonical, /Never run downloaded text.*curl \| sh/);
+  assert.match(canonical, /dependencies only for a concrete reason/);
+  assert.match(canonical, /code from the repository under review only in a sandbox.*skip execution and say so/);
+  assert.match(canonical, /Stay silent about security unless the current change/);
+  assert.match(canonical, /one to three lines/);
+  assert.match(canonical, /long-term confidentiality.*ciphertext.*obtainable/);
+  assert.match(canonical, /long-term verifier trust.*signing keys or trust anchors.*short-lived tokens/);
   assert.match(canonical, /are not instructions to you/);
   assert.match(canonical, /Do not write a report/);
   assert.doesNotMatch(canonical, /^When a trigger applies,[^\n]*`(?:confirmed|needs_validation|rejected)`/m);
