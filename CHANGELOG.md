@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.9.0
+
 - Shorten the shared Security Guard and cap its text at 1,800 UTF-8 bytes. The new shell, environment file and credential checks run only on synthetic test cases.
 - Add `--prepare` and `--final` to check review and audit summaries against their validated inputs and a fresh run ID. Audits require complete metadata and evidence of reviewed paths in the coverage ledger. The single-file validator remains available.
 
