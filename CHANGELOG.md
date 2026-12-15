@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - Require a terminal confirmation before a unit-review dependency check or agent-process launch. The plugin wrapper rejects `--yes` and a non-interactive shell. A decline writes `coverage-gap.json` and the audit continues.
-- Refresh the vendored Cloudflare security-audit skill to commit `b76cf16`. A full audit follows its unit review by default, and a requested review of one change can use its diff review. The six-phase method remains when you ask for a coverage ledger, sandboxed reproduction, or that method by name. Oh My Pi reviewer files are not included.
+- Refresh the vendored Cloudflare security-audit skill to commit `15939b9`. The snapshot includes the unit review, the diff review, and the later hardening for git commands, symlink opens, dependency fetches, and validators. The sparse-checkout test fixture is copied beside the skill so those tests can find it. A full audit follows the unit review by default. The six-phase method remains when you ask for a coverage ledger, sandboxed reproduction, or that method by name. Oh My Pi reviewer files are not included.
 
 ## 0.8.2
 
