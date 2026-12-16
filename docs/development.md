@@ -49,6 +49,14 @@ The following results answer different questions:
 
 Run a live app check when it is part of the assignment and needed for the changed behavior. See [release and runtime verification](#release-and-runtime-verification) for the separate procedures.
 
+### Security guard and reports
+
+Run `node --test tests/policy.test.mjs tests/guard-rules.test.mjs tests/validate-report.test.mjs tests/plugin-targets.test.mjs` for focused checks. The shared guard has a budget of 1,800 UTF-8 bytes including its trailing newline, excluding Grok Build frontmatter. This measures text size only. Check both matching and unrelated changes against the [release checklist](release-checklist.md) when revising the instructions.
+
+The offline guard experiment uses synthetic pipeline argument arrays and staged file changes. It counts hits, misses and false positives for direct downloads piped to shells, environment files and credential patterns. Only the first two are candidates for blocking. Credential patterns produce warnings. The experiment neither parses arbitrary shell syntax nor reads a real index. It runs only in the test suite. No new tool hook, command logging or automatic blocking is enabled.
+
+The [report checks](usage.md#check-a-report) run in the source checkout and temporary packages. They use the vendored validator's bounded, no-follow reader. A host without safe file-open support cannot finalize a report. A successful check alone cannot establish the quality of an agent's work.
+
 ## Four deterministic targets
 
 A **target** is a package prepared for one plugin format. `npm run build:targets` creates four separate, reproducible packages under `.build/plugins`:

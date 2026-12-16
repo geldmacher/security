@@ -7,6 +7,11 @@ All notable changes to this project are documented in this file.
 - Require a terminal confirmation before a unit-review dependency check or agent-process launch. The plugin wrapper rejects `--yes` and a non-interactive shell. A decline writes `coverage-gap.json` and the audit continues.
 - Refresh the vendored Cloudflare security-audit skill to commit `8304034`. The snapshot includes the unit review, the diff review, and the later hardening for git commands, symlink opens, dependency fetches, private registries, and validators. The sparse-checkout test fixture is copied beside the skill so those tests can find it. A full audit follows the unit review by default. The six-phase method remains when you ask for a coverage ledger, sandboxed reproduction, or that method by name. Oh My Pi reviewer files are not included.
 
+## 0.9.0
+
+- Shorten the shared Security Guard and cap its text at 1,800 UTF-8 bytes. The new shell, environment file and credential checks run only on synthetic test cases.
+- Add `--prepare` and `--final` to check review and audit summaries against their validated inputs and a fresh run ID. Audits require complete metadata and evidence of reviewed paths in the coverage ledger. The single-file validator remains available.
+
 ## 0.8.2
 
 - Require repository write access before publishing a GitHub release. Declared push, maintain, or admin permission is enough. App installation tokens report those flags as false, so the check confirms write access with a dry-run receive-pack that creates no branch. A token that cannot write stops before a tag or release is created.
