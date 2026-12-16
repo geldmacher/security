@@ -158,6 +158,26 @@ function copyMapped(projectRoot, destination, sourceItem, destinationItem, trans
   chmodSync(output, stat.mode & 0o777);
 }
 
+const packagedGuideLink = "[the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.";
+const packagedInventoryNote = "\nPackage adjustment: this host package names the vendored SKILL.md as audit-guide.md. Markdown links that pointed at SKILL.md now point at audit-guide.md. The hashes above are the source snapshot, before that rename.\n";
+
+function rewriteVendoredGuideLinks(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      rewriteVendoredGuideLinks(path);
+      continue;
+    }
+    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+    const text = readFileSync(path, "utf8");
+    const rewritten = text.replaceAll("](SKILL.md", "](audit-guide.md");
+    if (rewritten === text) continue;
+    const mode = lstatSync(path).mode & 0o777;
+    writeFileSync(path, rewritten, { mode });
+    chmodSync(path, mode);
+  }
+}
+
 function skillDescription(file) {
   const source = readFileSync(file, "utf8");
   const document = parseDocument(source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "");
@@ -318,11 +338,13 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
       copyMapped(projectRoot, destination, entrypoint, entrypoint, (text) => text.replace("(references/SKILL.md)", "(references/audit-guide.md)"));
       const levels = `${references}/levels.md`;
       copyMapped(projectRoot, destination, levels, levels, (text) => text.replace(
-        "[the vendored Cloudflare skill](SKILL.md):",
-        "[the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.",
+        "[the vendored Cloudflare skill](SKILL.md)",
+        packagedGuideLink,
       ));
+      rewriteVendoredGuideLinks(join(destination, references));
       const inventory = `${references}/UPSTREAM.txt`;
-      copyMapped(projectRoot, destination, inventory, inventory, (text) => text.replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md"));
+      copyMapped(projectRoot, destination, inventory, inventory, (text) =>
+        `${text.replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md")}${packagedInventoryNote}`);
     }
     if (target === "opencode") {
       copyMapped(projectRoot, destination, "targets/opencode/.opencode-plugin", ".opencode-plugin");

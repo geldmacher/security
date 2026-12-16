@@ -16,7 +16,7 @@
     "release:plugin": "node scripts/plugin-github-release.mjs",
     "validate": "node scripts/validate-plugin.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "test": "node --test tests/*.test.mjs skills/security/references/*.test.cjs",
+    "test": "node --test tests/*.test.mjs skills/security/references/*.test.cjs skills/security/references/*/*.test.cjs",
     "release-check": "npm run check:targets && npm run validate && npm run check:links && npm test",
     "install:release": "node skills/security-install-release/scripts/install-release.mjs"
   },

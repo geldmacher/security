@@ -709,9 +709,12 @@ export function validateRepositoryPolicy(root = defaultRoot) {
       failures.push(`Cursor plugin must declare exactly the ${portableSkills.length} shared skills explicitly`);
     }
     const sourceSkills = readdirSync(join(rootPath, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && entry.name !== "examples")
       .map((entry) => entry.name)
       .sort();
+    if (existsSync(join(rootPath, "skills", "examples", "SKILL.md"))) {
+      failures.push("skills/examples is a vendored test fixture and must not be a skill");
+    }
     if (JSON.stringify(sourceSkills) !== JSON.stringify(portableSkills)) {
       failures.push(`portable skills must be exactly: ${portableSkills.join(", ")}`);
     }

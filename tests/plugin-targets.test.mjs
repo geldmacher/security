@@ -109,11 +109,17 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
         nativeSnapshot["references/audit-guide.md"] = nativeSnapshot["references/SKILL.md"];
         delete nativeSnapshot["references/SKILL.md"];
         nativeSnapshot["SKILL.md"] = Buffer.from(String(nativeSnapshot["SKILL.md"]).replace("(references/SKILL.md)", "(references/audit-guide.md)"));
+        const packagedGuideLink = "[the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.";
         nativeSnapshot["references/levels.md"] = Buffer.from(String(nativeSnapshot["references/levels.md"]).replace(
-          /^Follow the six phases in .+$/m,
-          "Follow the six phases in [the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.",
+          "[the vendored Cloudflare skill](SKILL.md)",
+          packagedGuideLink,
         ));
-        nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(String(nativeSnapshot["references/UPSTREAM.txt"]).replace("  SKILL.md", "  audit-guide.md"));
+        for (const [path, contents] of Object.entries(nativeSnapshot)) {
+          if (!path.endsWith(".md")) continue;
+          const text = String(contents);
+          if (text.includes("](SKILL.md")) nativeSnapshot[path] = Buffer.from(text.replaceAll("](SKILL.md", "](audit-guide.md"));
+        }
+        nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(`${String(nativeSnapshot["references/UPSTREAM.txt"]).replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md")}\nPackage adjustment: this host package names the vendored SKILL.md as audit-guide.md. Markdown links that pointed at SKILL.md now point at audit-guide.md. The hashes above are the source snapshot, before that rename.\n`);
       }
       const explicitSkill = name === "security-install-release";
       const withInvocationPolicy = (snapshot) => explicitSkill ? {
