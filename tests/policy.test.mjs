@@ -182,8 +182,8 @@ test("post-quantum guidance stays outside the confirmed-exploit bar", () => {
 test("vendored Cloudflare files match the recorded snapshot", () => {
   const upstream = read("skills/security/references/UPSTREAM.txt");
   assert.match(upstream, /https:\/\/github\.com\/cloudflare\/security-audit-skill/);
-  assert.match(upstream, /15939b9ecd55c2dcf402c1fb053d370ac94da467/);
-  assert.match(upstream, /2026-12-14/);
+  assert.match(upstream, /8304034de403082b389a20eeef0e19ad4bc2078c/);
+  assert.match(upstream, /2026-12-15/);
   assert.match(upstream, /delegate\/omp-source\.py/);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/UNIT-REVIEW.md")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/DIFF-REVIEW.md")), true);
