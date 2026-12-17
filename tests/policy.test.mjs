@@ -213,14 +213,16 @@ test("post-quantum guidance stays outside the confirmed-exploit bar", () => {
 test("vendored Cloudflare files match the recorded snapshot", () => {
   const upstream = read("skills/security/references/UPSTREAM.txt");
   assert.match(upstream, /https:\/\/github\.com\/cloudflare\/security-audit-skill/);
-  assert.match(upstream, /8304034de403082b389a20eeef0e19ad4bc2078c/);
-  assert.match(upstream, /2026-12-15/);
+  assert.match(upstream, /0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9/);
+  assert.match(upstream, /2026-12-16/);
   assert.match(upstream, /delegate\/omp-source\.py/);
+  assert.match(upstream, /GitHub Copilot CLI/);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/UNIT-REVIEW.md")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/DIFF-REVIEW.md")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/delegate/run-agents.cjs")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/safe-git.cjs")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/safe-open.cjs")), true);
+  assert.equal(existsSync(join(defaultRoot, "skills/security/references/scan-deps-zip.test.cjs")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/target-files.cjs")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/examples/sparse-checkout/create-fixture.sh")), true);
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/delegate/omp-source.py")), false);
