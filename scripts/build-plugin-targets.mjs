@@ -341,10 +341,6 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
       copyMapped(projectRoot, destination, file, file, (text) =>
         text.replace(/^---\r?\n/, "---\ndisable-model-invocation: true\n"));
     }
-    if (target === "cursor" || target === "codex") {
-      copyMapped(projectRoot, destination, "adapters/release-compat/install-release.mjs",
-        "skills/install-new-release-from-repo/scripts/install-release.mjs");
-    }
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
       for (const name of [...portableSkills, codexAdapterSkill]) {

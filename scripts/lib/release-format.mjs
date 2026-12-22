@@ -3,16 +3,11 @@ import { createHash } from "node:crypto";
 export const PLUGIN_NAME = "geldmacher-security";
 export const EXPECTED_REPOSITORY = "geldmacher/security";
 export const RELEASE_HOSTS = Object.freeze(["cursor", "codex", "opencode"]);
-export const PROVENANCE_SCHEMA = 2;
-const PROVENANCE_HOSTS = Object.freeze({
-  1: Object.freeze(["cursor", "codex"]),
-  2: RELEASE_HOSTS,
-});
+export const PROVENANCE_SCHEMA = 3;
 
 export function provenanceHosts(provenance) {
-  const hosts = PROVENANCE_HOSTS[provenance?.schema];
-  if (!hosts) throw new Error("provenance.json identity is invalid");
-  return hosts;
+  if (provenance?.schema !== PROVENANCE_SCHEMA) throw new Error("Unsupported provenance.json schema (expected 3)");
+  return RELEASE_HOSTS;
 }
 
 export function publishedAssetNames(version, hosts = RELEASE_HOSTS) {
@@ -23,20 +18,7 @@ export function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export function contentSummary(entries) {
-  const sorted = [...entries].sort((a, b) => {
-    const left = a.relativePath.split("/");
-    const right = b.relativePath.split("/");
-    for (let i = 0; i < Math.min(left.length, right.length); i++) {
-      const order = left[i].localeCompare(right[i]);
-      if (order) return order;
-    }
-    return left.length - right.length;
-  });
-  const digest = createHash("sha256");
-  for (const entry of sorted) digest.update(`${entry.relativePath}\0${entry.mode.toString(8).padStart(3, "0")}\0${sha256(entry.bytes)}\n`);
-  return { content_sha256: digest.digest("hex"), file_count: entries.length };
-}
+export { contentSummary } from "../../skills/security-install-release/scripts/release-format.mjs";
 
 function canonicalValue(value) {
   if (Array.isArray(value)) return value.map(canonicalValue);
@@ -80,7 +62,7 @@ export function validateProvenance(provenance) {
     "kind", "plugin", "published_assets", "receipt_sha256", "release_gate", "release_notes_sha256",
     "repository", "schema", "source", "tag", "targets", "version",
   ], "provenance.json");
-  if (!Object.hasOwn(PROVENANCE_HOSTS, provenance.schema) || provenance.kind !== "github-release-provenance" || provenance.plugin !== PLUGIN_NAME) {
+  if (provenance.schema !== PROVENANCE_SCHEMA || provenance.kind !== "github-release-provenance" || provenance.plugin !== PLUGIN_NAME) {
     throw new Error("provenance.json identity is invalid");
   }
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(provenance.version ?? "") || provenance.tag !== `v${provenance.version}`) {
@@ -91,9 +73,9 @@ export function validateProvenance(provenance) {
   if (provenance.source.clean !== true) throw new Error("provenance source must be clean");
   shaField(provenance.source.commit_sha, "provenance commit", [40, 64]);
   shaField(provenance.source.tree_sha, "provenance tree", [40, 64]);
-  exactKeys(provenance.release_gate, ["command", "result"], "provenance release gate");
-  if (provenance.release_gate.command !== "npm run release-check" || provenance.release_gate.result !== "passed") {
-    throw new Error("provenance release gate must record a passed npm run release-check");
+  exactKeys(provenance.release_gate, ["commands", "result"], "provenance release gate");
+  if (JSON.stringify(provenance.release_gate.commands) !== JSON.stringify(["npm run release-check", "git diff --check"]) || provenance.release_gate.result !== "passed") {
+    throw new Error("provenance release gate must record both passed checks");
   }
   shaField(provenance.release_notes_sha256, "release notes hash");
   shaField(provenance.receipt_sha256, "release receipt");
