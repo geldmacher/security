@@ -74,7 +74,7 @@ The installer registers `~/.config/opencode/geldmacher-security/skills` and this
 For an optional independent check before preview, use the matching host and tag. The installer still verifies the release.
 
 ```sh
-archive="geldmacher-security-cursor-v0.10.3.zip"
+archive="geldmacher-security-cursor-v0.11.0.zip"
 
 verify_release_file() {
   file="$1"
