@@ -72,6 +72,13 @@ function directorySnapshot(directory, prefix = "", includeDirectories = false) {
   return snapshot;
 }
 
+function assertDirectorySnapshotsEqual(actual, expected, label) {
+  assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort(), `${label}: file list differs`);
+  for (const [path, contents] of Object.entries(expected)) {
+    assert.equal(actual[path].equals(contents), true, `${label}: contents differ for ${path}`);
+  }
+}
+
 test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles", () => {
   const output = mkdtempSync(join(tmpdir(), "efficiency-target-test-"));
   try {
@@ -123,7 +130,17 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.equal(existsSync(join(first.cursor.path, "skills", name, "SKILL.md")), true);
       assert.equal(existsSync(join(first.codex.path, "skills", name, "SKILL.md")), true);
 
+      const expectedPortableSnapshot = Object.fromEntries(
+        Object.entries(directorySnapshot(join(defaultRoot, "skills", name)))
+          .filter(([path]) => {
+            const normalized = path.replaceAll("\\", "/");
+            return !(name === "security" && normalized === "references/UPSTREAM.txt")
+              && !/(?:^|\/)[^/]+\.test\.[^./]+$/.test(normalized);
+          }),
+      );
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
+      assertDirectorySnapshotsEqual(portableSnapshot, expectedPortableSnapshot,
+        `${name} differs between repository source and Agent Plugins`);
       const nativeSnapshot = { ...portableSnapshot };
       if (name === "security") {
         nativeSnapshot["references/audit-guide.md"] = nativeSnapshot["references/SKILL.md"];
@@ -145,13 +162,13 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
         ...snapshot,
         "SKILL.md": Buffer.from(String(snapshot["SKILL.md"]).replace(/^---\n/, "---\ndisable-model-invocation: true\n")),
       } : snapshot;
-      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), withInvocationPolicy(nativeSnapshot),
+      assertDirectorySnapshotsEqual(directorySnapshot(join(first.cursor.path, "skills", name)), withInvocationPolicy(nativeSnapshot),
         `${name} differs between Agent Plugins and Cursor`);
       const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
       assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
-      assert.deepEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
+      assertDirectorySnapshotsEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
       const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
-      assert.deepEqual(openCodeSnapshot, withInvocationPolicy(portableSnapshot), `${name} differs in OpenCode`);
+      assertDirectorySnapshotsEqual(openCodeSnapshot, withInvocationPolicy(portableSnapshot), `${name} differs in OpenCode`);
     }
 
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
@@ -172,6 +189,20 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     assert.equal(existsSync(join(first.opencode.path, "agents")), false);
     assert.equal(existsSync(join(first.opencode.path, "rules")), false);
     assert.equal(existsSync(join(first.opencode.path, "skills", "security-guard-setup", "SKILL.md")), true);
+    assertDirectorySnapshotsEqual(
+      directorySnapshot(join(first.opencode.path, "skills", "security-guard-setup")),
+      directorySnapshot(join(defaultRoot, "adapters", "opencode", "skills", "security-guard-setup")),
+      "security-guard-setup differs between OpenCode adapter source and package",
+    );
+    const { "agents/openai.yaml": codexSetupMetadata, ...codexSetupSnapshot } = directorySnapshot(
+      join(first.codex.path, "skills", "security-guard-setup"),
+    );
+    assert.ok(codexSetupMetadata, "security-guard-setup Codex display metadata is missing");
+    assertDirectorySnapshotsEqual(
+      codexSetupSnapshot,
+      directorySnapshot(join(defaultRoot, "adapters", "codex", "skills", "security-guard-setup")),
+      "security-guard-setup differs between Codex adapter source and package",
+    );
     for (const reference of ["finding-standard.md", "report-schema.json"]) {
       for (const target of [first["agent-plugins"].path, first.cursor.path, first.codex.path, first.opencode.path]) {
         assert.equal(
