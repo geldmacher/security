@@ -32,17 +32,29 @@ const opencodeAdapterSource = `adapters/opencode/skills/${opencodeAdapterSkill}`
 const responseGuidanceRelative = `skills/${codexAdapterSkill}/references/security-guard.md`;
 const persistentOutput = join(defaultRoot, ".build", "plugins");
 const commonFiles = [
-  "assets/logo.svg", "CHANGELOG.md", "LICENSE",
-  "docs/installation.md", "docs/usage.md",
+  "assets/logo.svg", "LICENSE",
+  "docs/installation.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
 const allowed = {
-  "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "rules", "README.md", ...commonFiles],
-  codex: [".codex-plugin", "hooks/hooks.json", "README.md", ...commonFiles],
+  "agent-plugins": ["plugin.json", "schemas/agent-plugins", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "rules", ...commonFiles],
+  codex: [".codex-plugin", "hooks/hooks.json", ...commonFiles],
   opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];
+const excludedTargetFiles = new Set([
+  "CHANGELOG.md",
+  "README.md",
+  "docs/usage.md",
+  "skills/security/references/UPSTREAM.txt",
+]);
+const testFilePattern = /(?:^|\/)[^/]+\.test\.[^./]+$/;
+
+function isExcludedTargetPath(relativePath) {
+  const normalized = relativePath.split(sep).join("/");
+  return testFilePattern.test(normalized) || excludedTargetFiles.has(normalized);
+}
 
 function inside(base, path) {
   const item = relative(resolve(base), resolve(path));
@@ -120,16 +132,22 @@ function validateOutputRoot(outputRoot, sourceRoot) {
 
 function copyRegular(source, destination, projectRoot) {
   const stat = lstatSync(source);
-  if (stat.isSymbolicLink()) throw new Error(`target source may not be a symlink: ${relative(projectRoot, source)}`);
+  const relativePath = relative(projectRoot, source);
+  if (stat.isSymbolicLink()) throw new Error(`target source may not be a symlink: ${relativePath}`);
   if (stat.isDirectory()) {
-    mkdirSync(destination, { recursive: true, mode: stat.mode & 0o777 });
-    for (const entry of readdirSync(source).sort()) copyRegular(join(source, entry), join(destination, entry), projectRoot);
-    return;
+    let copied = false;
+    for (const entry of readdirSync(source).sort()) {
+      if (copyRegular(join(source, entry), join(destination, entry), projectRoot)) copied = true;
+    }
+    if (copied) chmodSync(destination, stat.mode & 0o777);
+    return copied;
   }
-  if (!stat.isFile()) throw new Error(`target source must be a regular file: ${relative(projectRoot, source)}`);
+  if (!stat.isFile()) throw new Error(`target source must be a regular file: ${relativePath}`);
+  if (isExcludedTargetPath(relativePath)) return false;
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, readFileSync(source), { mode: stat.mode & 0o777 });
   chmodSync(destination, stat.mode & 0o777);
+  return true;
 }
 
 function copyAllowed(projectRoot, destination, item) {
@@ -159,7 +177,6 @@ function copyMapped(projectRoot, destination, sourceItem, destinationItem, trans
 }
 
 const packagedGuideLink = "[the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.";
-const packagedInventoryNote = "\nPackage adjustment: this host package names the vendored SKILL.md as audit-guide.md. Markdown links that pointed at SKILL.md now point at audit-guide.md. The hashes above are the source snapshot, before that rename.\n";
 
 function rewriteVendoredGuideLinks(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -295,7 +312,11 @@ export function validateBuiltTarget(destination, target, version) {
   if (linkFailures.length > 0) {
     throw new Error(`${target} target Markdown links are invalid:\n- ${linkFailures.join("\n- ")}`);
   }
-  files(destination);
+  for (const path of files(destination)) {
+    const rel = relative(destination, path).split(sep).join("/");
+    if (testFilePattern.test(rel)) throw new Error(`${target} target leaked test file: ${rel}`);
+    if (excludedTargetFiles.has(rel)) throw new Error(`${target} target leaked non-runtime file: ${rel}`);
+  }
 }
 
 export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
@@ -342,13 +363,9 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
         packagedGuideLink,
       ));
       rewriteVendoredGuideLinks(join(destination, references));
-      const inventory = `${references}/UPSTREAM.txt`;
-      copyMapped(projectRoot, destination, inventory, inventory, (text) =>
-        `${text.replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md")}${packagedInventoryNote}`);
     }
     if (target === "opencode") {
       copyMapped(projectRoot, destination, "targets/opencode/.opencode-plugin", ".opencode-plugin");
-      copyMapped(projectRoot, destination, "targets/opencode/README.md", "README.md", (text) => text.replaceAll("../../docs/", "docs/").replaceAll("../../skills/", "skills/"));
       copyMapped(projectRoot, destination, opencodeAdapterSource, `skills/${opencodeAdapterSkill}`);
       const commandSkills = [
         ...openCodePortableSkills.map((name) => [name, join(destination, "skills", name, "SKILL.md")]),

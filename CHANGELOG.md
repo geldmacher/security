@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Slim built plugin targets (`agent-plugins`, `cursor`, `codex`, `opencode`) by excluding non-runtime files: colocated `*.test.*` unit test files, `README.md`, `CHANGELOG.md`, `docs/usage.md`, and `skills/security/references/UPSTREAM.txt`. Keep all repository and vendored tests intact in the repository, and strictly preserve `LICENSE`, `skills/security/references/LICENSE`, `assets/logo.svg`, `docs/installation.md`, and all runtime skill scripts, schemas, and references in every built package.
+
 ## 0.10.1
 
 - Refresh the vendored Cloudflare security-audit skill from commit `8304034` to `0f8d276`. The update accepts six-phase hunter (`units`) and coverage critic (`missing_units`) replies in `delegate/run-agents.cjs` and `diff-review/gate.cjs`, rejects replies from agent processes that exit nonzero or are killed, reports `deps.json` dependency-check errors as gaps in `unit-review/final-report.cjs`, extracts ZIP dependency sources on Windows without `unzip`, handles `dev 0n` and missing file IDs in `safe-open.cjs` and `target-files.cjs`, and lets `unit-review/plan-units.cjs` review large data files named explicitly with `--scope`. Upstream GitHub Copilot CLI harness entries remain unmodified in the vendored files; this plugin does not add GitHub Copilot CLI as a supported host.

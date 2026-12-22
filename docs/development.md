@@ -36,7 +36,7 @@ git diff --check
 
 `release-check` builds temporary packages and checks manifests, skill discovery, file paths, version alignment, links, policy contracts, and regression tests. `git diff --check` catches whitespace errors. Neither command installs or publishes the plugin.
 
-For example, after changing `docs/usage.md`, the package check confirms that the guide is included in each package and its local file links resolve. It does not establish that a new user understands the instructions; that still needs a content review or user feedback.
+For example, after changing `docs/installation.md`, the package check confirms that the guide is included in each package and its local file links resolve. It does not establish that a new user understands the instructions; that still needs a content review or user feedback.
 
 The following results answer different questions:
 
@@ -68,7 +68,7 @@ A **target** is a package prepared for one plugin format. `npm run build:targets
 | Codex | `.build/plugins/codex/geldmacher-security` | Codex manifest, three portable skills, the Codex setup skill, and generated guard `AGENTS.md` |
 | OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-security` | OpenCode manifest, the three portable skills, the OpenCode setup skill, and one generated command per packaged skill |
 
-Each installable package contains only user documentation, required components, and `assets/logo.svg`; development guides, runtime procedures, historical receipts and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
+Each installable package contains only runtime components, `LICENSE`, `assets/logo.svg`, and `docs/installation.md` (referenced by `security-install-release`); colocated `*.test.*` unit tests, `README.md`, `CHANGELOG.md`, `docs/usage.md`, `skills/security/references/UPSTREAM.txt`, development guides, runtime procedures, historical receipts, and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
 
 ### Why the packages differ
 
@@ -151,3 +151,5 @@ Repository maintainers may explicitly invoke `$release-plugin` in Codex or `/rel
 When a test launches another Node test runner, clear inherited `NODE_TEST_CONTEXT` and keep warnings visible: a nested run can otherwise be skipped with exit code 0. Retain the [CLI test's execution sentinel](../tests/local-plugin-deploy-cli.test.mjs), which runs an intentionally failing test in the same subprocess environment and checks both its error text and failure status. Exercise `--full` outside the test suite so its release check does not recursively invoke that suite.
 
 Before a builder deletes or writes output, compare canonical paths against both its repository and any supplied snapshot source. Reject output at, inside, or above either source; only the builder repository's managed `.build/plugins` is exempt. A checkout under the temporary directory needs the same protection as any other checkout. Retain [source-boundary coverage](../tests/plugin-targets.test.mjs) for unchanged files and directories after rejection, path aliases, and successful builds into separate temporary output.
+
+When changing which files enter a built target, compare each packaged skill with its repository source after the expected exclusions. A short required-file list plus equality among targets can stay green after a needed runtime file is dropped. Retain the [source-versus-built skill coverage](../tests/plugin-targets.test.mjs) for portable skills and the Codex and OpenCode setup skills.

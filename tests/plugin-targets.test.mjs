@@ -23,7 +23,7 @@ import { defaultRoot } from "../scripts/validate-plugin.mjs";
 import { portableSkills } from "./helpers/plugin-surface.mjs";
 import { openCodePortableSkills } from "../scripts/plugin-components.mjs";
 
-test("packages contain only user documentation, required artwork and target schemas", () => {
+test("packages contain only runtime files, licenses, required artwork and target schemas", () => {
   const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
   try {
     const source = join(temporary, "source");
@@ -31,14 +31,23 @@ test("packages contain only user documentation, required artwork and target sche
       filter: (path) => ![".git", ".build", "node_modules"].includes(path.split(/[\\/]/).at(-1)),
     });
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
+    writeFileSync(join(source, "skills", "security", "references", "synthetic.test.mjs"), "export {};\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
-      assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("docs/")).sort(), [
-        "docs/installation.md", "docs/usage.md",
+      const paths = Object.keys(snapshot);
+      assert.deepEqual(paths.filter((path) => path.startsWith("docs/")).sort(), [
+        "docs/installation.md",
       ]);
-      assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
-      assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
+      assert.deepEqual(paths.filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
+      assert.equal(Object.hasOwn(snapshot, "LICENSE"), true);
+      assert.equal(Object.hasOwn(snapshot, "skills/security/references/LICENSE"), true);
+      for (const excluded of ["README.md", "CHANGELOG.md", "docs/usage.md", "skills/security/references/UPSTREAM.txt"]) {
+        assert.equal(Object.hasOwn(snapshot, excluded), false, `${target} must exclude ${excluded}`);
+      }
+      assert.deepEqual(paths.filter((path) => /(?:^|\/)[^/]+\.test\.[^./]+$/.test(path)), [],
+        `${target} must exclude colocated test files`);
+      assert.equal(paths.some((path) => path.startsWith("schemas/")), target === "agent-plugins");
       assert.equal(Object.hasOwn(snapshot, "skills/security-install-release/SKILL.md"), true);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/scripts/install-release.mjs"),
@@ -63,6 +72,13 @@ function directorySnapshot(directory, prefix = "", includeDirectories = false) {
   return snapshot;
 }
 
+function assertDirectorySnapshotsEqual(actual, expected, label) {
+  assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort(), `${label}: file list differs`);
+  for (const [path, contents] of Object.entries(expected)) {
+    assert.equal(actual[path].equals(contents), true, `${label}: contents differ for ${path}`);
+  }
+}
+
 test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles", () => {
   const output = mkdtempSync(join(tmpdir(), "efficiency-target-test-"));
   try {
@@ -70,7 +86,18 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     const second = buildPluginTargets(join(output, "second"));
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       assert.equal(first[target].hash, second[target].hash);
-      for (const asset of ["references/report-schema.json", "references/validate-findings.cjs", "references/RECONNAISSANCE.md", "references/finding-standard.md", "references/post-quantum.md", "references/UPSTREAM.txt", "references/LICENSE"]) {
+      for (const asset of [
+        "references/report-schema.json",
+        "references/validate-findings.cjs",
+        "references/RECONNAISSANCE.md",
+        "references/finding-standard.md",
+        "references/post-quantum.md",
+        "references/LICENSE",
+        "references/diff-review/examples/github-actions.yml",
+        "references/diff-review/examples/gitlab-ci.yml",
+        "references/unit-review/examples/github-actions.yml",
+        "references/unit-review/examples/gitlab-ci.yml",
+      ]) {
         assert.ok(existsSync(join(first[target].path, "skills/security", asset)), `${target} missing security reference: ${asset}`);
       }
       const root = first[target].path;
@@ -103,7 +130,17 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.equal(existsSync(join(first.cursor.path, "skills", name, "SKILL.md")), true);
       assert.equal(existsSync(join(first.codex.path, "skills", name, "SKILL.md")), true);
 
+      const expectedPortableSnapshot = Object.fromEntries(
+        Object.entries(directorySnapshot(join(defaultRoot, "skills", name)))
+          .filter(([path]) => {
+            const normalized = path.replaceAll("\\", "/");
+            return !(name === "security" && normalized === "references/UPSTREAM.txt")
+              && !/(?:^|\/)[^/]+\.test\.[^./]+$/.test(normalized);
+          }),
+      );
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
+      assertDirectorySnapshotsEqual(portableSnapshot, expectedPortableSnapshot,
+        `${name} differs between repository source and Agent Plugins`);
       const nativeSnapshot = { ...portableSnapshot };
       if (name === "security") {
         nativeSnapshot["references/audit-guide.md"] = nativeSnapshot["references/SKILL.md"];
@@ -119,20 +156,19 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
           const text = String(contents);
           if (text.includes("](SKILL.md")) nativeSnapshot[path] = Buffer.from(text.replaceAll("](SKILL.md", "](audit-guide.md"));
         }
-        nativeSnapshot["references/UPSTREAM.txt"] = Buffer.from(`${String(nativeSnapshot["references/UPSTREAM.txt"]).replace(/^([a-f0-9]{64}  )SKILL\.md$/m, "$1audit-guide.md")}\nPackage adjustment: this host package names the vendored SKILL.md as audit-guide.md. Markdown links that pointed at SKILL.md now point at audit-guide.md. The hashes above are the source snapshot, before that rename.\n`);
       }
       const explicitSkill = name === "security-install-release";
       const withInvocationPolicy = (snapshot) => explicitSkill ? {
         ...snapshot,
         "SKILL.md": Buffer.from(String(snapshot["SKILL.md"]).replace(/^---\n/, "---\ndisable-model-invocation: true\n")),
       } : snapshot;
-      assert.deepEqual(directorySnapshot(join(first.cursor.path, "skills", name)), withInvocationPolicy(nativeSnapshot),
+      assertDirectorySnapshotsEqual(directorySnapshot(join(first.cursor.path, "skills", name)), withInvocationPolicy(nativeSnapshot),
         `${name} differs between Agent Plugins and Cursor`);
       const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
       assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
-      assert.deepEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
+      assertDirectorySnapshotsEqual(codexSnapshot, nativeSnapshot, `${name} differs between the native host packages`);
       const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
-      assert.deepEqual(openCodeSnapshot, withInvocationPolicy(portableSnapshot), `${name} differs in OpenCode`);
+      assertDirectorySnapshotsEqual(openCodeSnapshot, withInvocationPolicy(portableSnapshot), `${name} differs in OpenCode`);
     }
 
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
@@ -153,6 +189,20 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     assert.equal(existsSync(join(first.opencode.path, "agents")), false);
     assert.equal(existsSync(join(first.opencode.path, "rules")), false);
     assert.equal(existsSync(join(first.opencode.path, "skills", "security-guard-setup", "SKILL.md")), true);
+    assertDirectorySnapshotsEqual(
+      directorySnapshot(join(first.opencode.path, "skills", "security-guard-setup")),
+      directorySnapshot(join(defaultRoot, "adapters", "opencode", "skills", "security-guard-setup")),
+      "security-guard-setup differs between OpenCode adapter source and package",
+    );
+    const { "agents/openai.yaml": codexSetupMetadata, ...codexSetupSnapshot } = directorySnapshot(
+      join(first.codex.path, "skills", "security-guard-setup"),
+    );
+    assert.ok(codexSetupMetadata, "security-guard-setup Codex display metadata is missing");
+    assertDirectorySnapshotsEqual(
+      codexSetupSnapshot,
+      directorySnapshot(join(defaultRoot, "adapters", "codex", "skills", "security-guard-setup")),
+      "security-guard-setup differs between Codex adapter source and package",
+    );
     for (const reference of ["finding-standard.md", "report-schema.json"]) {
       for (const target of [first["agent-plugins"].path, first.cursor.path, first.codex.path, first.opencode.path]) {
         assert.equal(
@@ -310,7 +360,7 @@ test("target builder rejects intermediate symlinks without touching their refere
   }
 });
 
-test("built-target validation rejects host leaks and missing portable components", () => {
+test("built-target validation rejects host leaks, test files, non-runtime files, and missing portable components", () => {
   const output = mkdtempSync(join(tmpdir(), "efficiency-target-negative-"));
   try {
     const built = buildPluginTargets(output);
@@ -318,6 +368,21 @@ test("built-target validation rejects host leaks and missing portable components
     mkdirSync(join(portable, "commands"));
     assert.throws(() => validateBuiltTarget(portable, "agent-plugins", built.version), /non-portable component/);
     rmSync(join(portable, "commands"), { recursive: true });
+    const leakedTest = join(portable, "skills", "security", "references", "leaked.test.cjs");
+    writeFileSync(leakedTest, "// leaked test\n");
+    assert.throws(() => validateBuiltTarget(portable, "agent-plugins", built.version), /leaked test file/);
+    rmSync(leakedTest);
+    for (const [leakedPath, label] of [
+      ["README.md", "README.md"],
+      ["CHANGELOG.md", "CHANGELOG.md"],
+      ["docs/usage.md", "docs/usage.md"],
+      ["skills/security/references/UPSTREAM.txt", "UPSTREAM.txt"],
+    ]) {
+      const targetFile = join(portable, leakedPath);
+      writeFileSync(targetFile, `# ${label}\n`);
+      assert.throws(() => validateBuiltTarget(portable, "agent-plugins", built.version), /leaked non-runtime file/);
+      rmSync(targetFile);
+    }
     rmSync(join(portable, "skills", "security"), { recursive: true });
     assert.throws(() => validateBuiltTarget(portable, "agent-plugins", built.version), /skills drifted/);
   } finally {
