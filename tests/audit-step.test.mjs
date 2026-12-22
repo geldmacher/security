@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { buildPluginTargets } from "../scripts/build-plugin-targets.mjs";
+import runner from "../skills/security/references/delegate/run-agents.cjs";
 import { assessConfirmation, writeCoverageGap } from "../skills/security/scripts/audit-step.mjs";
 
 const wrapper = join(import.meta.dirname, "..", "skills", "security", "scripts", "audit-step.mjs");
@@ -100,6 +101,23 @@ test("an explicit decline writes a valid coverage-gap report", () => {
   } finally {
     rmSync(gapOut, { recursive: true, force: true });
   }
+});
+
+test("parallel commands read their own prompts even when started in the same millisecond", (t) => {
+  const work = mkdtempSync(join(tmpdir(), "audit prompts-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  t.mock.method(Date, "now", () => 1700000000000);
+  const prompts = ["hunter", "critic", "retry"];
+  const commands = prompts.map((prompt) =>
+    runner.HARNESSES.command.start({ command: "cat {prompt_file}" }, prompt, work));
+
+  // Delay all reads until the last writer has finished.
+  const replies = commands.map(({ cmd, args }) => {
+    const result = spawnSync(cmd, args, { cwd: work, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  });
+  assert.deepEqual(replies, prompts);
 });
 
 test("a terminal confirmation is what allows an agent process to start", () => {

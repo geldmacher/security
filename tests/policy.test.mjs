@@ -170,7 +170,7 @@ test("post-quantum guidance stays outside the confirmed-exploit bar", () => {
   const guard = read("adapters/codex/skills/security-guard-setup/references/security-guard.md");
   const hashed = [...upstream.matchAll(/^([0-9a-f]{64})  (\S+)$/gm)].map((row) => row[2]);
 
-  assert.match(upstream, /Local modifications: none/);
+  assert.doesNotMatch(upstream, /^Local modifications: .*post-quantum\.md/m);
   assert.match(upstream, /references\/post-quantum\.md/);
   assert.equal(hashed.includes("post-quantum.md"), false);
   assert.match(levels, /post-quantum\.md/);
@@ -228,8 +228,10 @@ test("vendored Cloudflare files match the recorded snapshot", () => {
   assert.equal(existsSync(join(defaultRoot, "skills/security/references/delegate/omp-source.py")), false);
   assert.match(read("skills/security/references/levels.md"), /UNIT-REVIEW\.md/);
   assert.match(read("skills/security/references/levels.md"), /DIFF-REVIEW\.md/);
-  assert.match(upstream, /Local modifications: none/);
+  assert.deepEqual(upstream.match(/^Local modifications: .*$/gm), ["Local modifications: delegate/run-agents.cjs"]);
+  assert.match(upstream, /^Original SHA-256 for delegate\/run-agents\.cjs: 19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890$/m);
   const rows = [...upstream.matchAll(/^([0-9a-f]{64})  (\S+)$/gm)];
+  assert.equal(rows.filter(([, , name]) => name === "delegate/run-agents.cjs").length, 1);
   assert.ok(rows.length >= 20, "snapshot must list the vendored files");
   for (const [, hash, name] of rows) {
     assert.equal(createHash("sha256").update(readFileSync(join(defaultRoot, "skills/security/references", name))).digest("hex"), hash, name);

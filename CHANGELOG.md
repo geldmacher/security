@@ -30,6 +30,10 @@ npm run install:release -- --host codex --release-dir ./release --archive-sha256
 
 Use `security-install-release` for subsequent direct updates. This release requires schema 3 provenance and both release checks.
 
+### Fixed
+
+- Give each parallel command its own prompt file. Commands starting in the same millisecond could previously read another task's instructions and save its reply under the wrong name.
+
 ## 0.10.3
 
 - Exclude colocated tests with multipart suffixes, including their snapshots and source maps, from all packages.
