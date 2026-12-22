@@ -68,7 +68,7 @@ The [usage guide](docs/usage.md) has copyable requests for Grok Build, Codex, an
 
 ## Install and update
 
-Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the steps for your host. Older local copies and release installs are not removed automatically. [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs) explains how to keep the Marketplace copy and remove the older one on Grok Build, Codex, and OpenCode. For a direct installation or rollback, follow the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill). Development checkouts use the separate developer deployment workflow.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the steps for your host. Older local copies and release installs are not removed automatically. [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs) explains how to keep the Marketplace copy and remove the older one on Grok Build, Codex, and OpenCode. For a direct installation or update, follow the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill). Development checkouts use the separate developer deployment workflow.
 
 ## Limits
 

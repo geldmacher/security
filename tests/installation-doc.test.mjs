@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-test("documented shell checksum recipe stops at either damaged download", { skip: process.platform === "win32" }, () => {
+test("documented shell checksum recipe stops at any damaged download", { skip: process.platform === "win32" }, () => {
   const guide = readFileSync(new URL("../docs/installation.md", import.meta.url), "utf8");
   const recipe = [...guide.matchAll(/```sh\n([\s\S]*?)```/g)].map((match) => match[1]).find((body) => body.startsWith("archive="));
   assert.ok(recipe, "the optional checksum example must be executable");
@@ -14,10 +14,11 @@ test("documented shell checksum recipe stops at either damaged download", { skip
   const root = mkdtempSync(join(tmpdir(), "efficiency-checksum-doc-"));
   const good = Buffer.from("verified fixture");
   const hash = createHash("sha256").update(good).digest("hex");
+  const files = [archive, "provenance.json", "RELEASE_NOTES.md"];
   try {
-    for (const damaged of [null, archive, "provenance.json"]) {
-      for (const file of [archive, "provenance.json"]) writeFileSync(join(root, file), file === damaged ? "damaged" : good);
-      writeFileSync(join(root, "SHA256SUMS"), `${hash}  ${archive}\n${hash}  provenance.json\n`);
+    for (const damaged of [null, ...files]) {
+      for (const file of files) writeFileSync(join(root, file), file === damaged ? "damaged" : good);
+      writeFileSync(join(root, "SHA256SUMS"), files.map((file) => `${hash}  ${file}\n`).join(""));
       const result = spawnSync("sh", [], { cwd: root, input: recipe, encoding: "utf8" });
       assert.ifError(result.error);
       if (damaged) {
