@@ -32,14 +32,14 @@ const opencodeAdapterSource = `adapters/opencode/skills/${opencodeAdapterSkill}`
 const responseGuidanceRelative = `skills/${codexAdapterSkill}/references/security-guard.md`;
 const persistentOutput = join(defaultRoot, ".build", "plugins");
 const commonFiles = [
-  "assets/logo.svg", "LICENSE",
+  "LICENSE",
   "docs/installation.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "rules", ...commonFiles],
-  codex: [".codex-plugin", "hooks/hooks.json", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "assets/logo.svg", "rules", ...commonFiles],
+  codex: [".codex-plugin", "assets/logo.svg", "hooks/hooks.json", ...commonFiles],
   opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];

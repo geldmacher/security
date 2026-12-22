@@ -24,7 +24,7 @@ import { portableSkills } from "./helpers/plugin-surface.mjs";
 import { openCodePortableSkills } from "../scripts/plugin-components.mjs";
 
 test("packages contain only runtime files, licenses, required artwork and target schemas", () => {
-  const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
+  const temporary = mkdtempSync(join(tmpdir(), "security-doc-boundary-"));
   try {
     const source = join(temporary, "source");
     cpSync(defaultRoot, source, { recursive: true,
@@ -39,9 +39,12 @@ test("packages contain only runtime files, licenses, required artwork and target
       assert.deepEqual(paths.filter((path) => path.startsWith("docs/")).sort(), [
         "docs/installation.md",
       ]);
-      assert.deepEqual(paths.filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
-      assert.equal(Object.hasOwn(snapshot, "LICENSE"), true);
-      assert.equal(Object.hasOwn(snapshot, "skills/security/references/LICENSE"), true);
+      const needsLogo = target === "cursor" || target === "codex";
+      assert.deepEqual(paths.filter((path) => path.startsWith("assets/")), needsLogo ? ["assets/logo.svg"] : [], target);
+      if (needsLogo) assert.deepEqual(snapshot["assets/logo.svg"], readFileSync(join(source, "assets/logo.svg")));
+      for (const path of ["LICENSE", "skills/security/references/LICENSE", "docs/installation.md"]) {
+        assert.deepEqual(snapshot[path], readFileSync(join(source, path)), `${target} must preserve ${path}`);
+      }
       for (const excluded of ["README.md", "CHANGELOG.md", "docs/usage.md", "skills/security/references/UPSTREAM.txt"]) {
         assert.equal(Object.hasOwn(snapshot, excluded), false, `${target} must exclude ${excluded}`);
       }
@@ -425,9 +428,16 @@ test("Codex labels public skills and Cursor rejects duplicate command aliases", 
 });
 
 test("built-target validation rejects broken bundle-local documentation links", () => {
-  const output = mkdtempSync(join(tmpdir(), "efficiency-target-links-"));
+  const output = mkdtempSync(join(tmpdir(), "security-target-links-"));
   try {
     const built = buildPluginTargets(output);
+    // A guide reached from the install skill can introduce a transitive artwork dependency.
+    const guide = join(built.opencode.path, "docs/installation.md");
+    writeFileSync(guide, readFileSync(guide, "utf8") + "\n![Logo](../assets/logo.svg)\n");
+    assert.throws(
+      () => validateBuiltTarget(built.opencode.path, "opencode", built.version),
+      /missing link target: .*logo\.svg/,
+    );
     rmSync(join(built.cursor.path, "docs", "installation.md"));
     assert.throws(
       () => validateBuiltTarget(built.cursor.path, "cursor", built.version),

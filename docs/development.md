@@ -68,7 +68,7 @@ A **target** is a package prepared for one plugin format. `npm run build:targets
 | Codex | `.build/plugins/codex/geldmacher-security` | Codex manifest, three portable skills, the Codex setup skill, and generated guard `AGENTS.md` |
 | OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-security` | OpenCode manifest, the three portable skills, the OpenCode setup skill, and one generated command per packaged skill |
 
-Each installable package contains only runtime components, `LICENSE`, `assets/logo.svg`, and `docs/installation.md` (referenced by `security-install-release`); colocated `*.test.*` unit tests, `README.md`, `CHANGELOG.md`, `docs/usage.md`, `skills/security/references/UPSTREAM.txt`, development guides, runtime procedures, historical receipts, and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
+Each installable package contains runtime components, both licenses, and `docs/installation.md` (linked by `security-install-release`). Only the Grok Build and Codex manifests declare `assets/logo.svg`, so only those packages include it. Colocated `*.test.*` unit tests, `README.md`, `CHANGELOG.md`, `docs/usage.md`, `skills/security/references/UPSTREAM.txt`, development guides, runtime procedures, historical receipts, and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
 
 ### Why the packages differ
 
