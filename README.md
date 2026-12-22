@@ -19,7 +19,7 @@ The audit method is the Cloudflare [security-audit skill](https://github.com/clo
 
 ### 1. Install and activate
 
-Install and update `geldmacher-security` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For manual installation, use the [verified release ZIP instructions](docs/installation.md#manual-installation).
+Install and update `geldmacher-security` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For direct installation, use the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill).
 
 ### 2. Check the security guard
 
@@ -68,7 +68,7 @@ The [usage guide](docs/usage.md) has copyable requests for Grok Build, Codex, an
 
 ## Install and update
 
-Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the steps for your host. Older local copies and release installs are not removed automatically. [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs) explains how to keep the Marketplace copy and remove the older one on Grok Build, Codex, and OpenCode. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Development checkouts use the separate developer deployment workflow.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the steps for your host. Older local copies and release installs are not removed automatically. [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs) explains how to keep the Marketplace copy and remove the older one on Grok Build, Codex, and OpenCode. For a direct installation or rollback, follow the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill). Development checkouts use the separate developer deployment workflow.
 
 ## Limits
 

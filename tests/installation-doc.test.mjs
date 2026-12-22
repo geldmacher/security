@@ -9,7 +9,7 @@ import test from "node:test";
 test("documented shell checksum recipe stops at either damaged download", { skip: process.platform === "win32" }, () => {
   const guide = readFileSync(new URL("../docs/installation.md", import.meta.url), "utf8");
   const recipe = [...guide.matchAll(/```sh\n([\s\S]*?)```/g)].map((match) => match[1]).find((body) => body.startsWith("archive="));
-  assert.ok(recipe, "the manual bootstrap must expose its executable checksum recipe");
+  assert.ok(recipe, "the optional checksum example must be executable");
   const archive = recipe.match(/archive="([^"]+)"/)[1];
   const root = mkdtempSync(join(tmpdir(), "efficiency-checksum-doc-"));
   const good = Buffer.from("verified fixture");

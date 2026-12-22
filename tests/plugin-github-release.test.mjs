@@ -205,6 +205,7 @@ function publicationRunner(prepared, {
   const queuedViews = [...views];
   const queuedTagCommits = tagCommits ? [...tagCommits] : null;
   const runner = (command, args, options = {}) => {
+    if (command === "npm" && args.join(" ") === "run release-check") return { status: 0, stdout: "", stderr: "" };
     calls.push([command, [...args]]);
     if (command === "git" && args[0] === "ls-remote") {
       const commit = queuedTagCommits?.length ? queuedTagCommits.shift() : tagCommit;
@@ -1395,5 +1396,30 @@ test("post-create read-back mismatch fails without deleting or overwriting the r
     assert.equal(flattened.includes("--clobber"), false);
   } finally {
     rmSync(item.fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test("preparation and separate publication stop at either failed release check", (t) => {
+  const item = repositoryFixture();
+  t.after(() => rmSync(item.fixtureRoot, { recursive: true, force: true }));
+  const options = { root: item.repository, releaseRoot: join(item.fixtureRoot, "releases"), targetBuilder };
+  const prepared = prepareFixture(item);
+  const run = defaultRunner;
+  const checks = ["npm run release-check", "git diff --check"];
+  for (const fail of checks) {
+    for (const publish of [false, true]) {
+      const seen = [];
+      const runner = (command, args, settings) => {
+        const name = [command, ...args].join(" ");
+        assert.notEqual(command, "gh");
+        if (!checks.includes(name)) return run(command, args, settings);
+        seen.push(name);
+        return { status: name === fail ? 1 : 0, stdout: "", stderr: "fixture failure" };
+      };
+      assert.throws(() => publish
+        ? publishRelease(prepared.receipt, { ...options, runner })
+        : prepareRelease({ ...options, runner }), new RegExp(fail + " failed"));
+      assert.deepEqual(seen, checks.slice(0, checks.indexOf(fail) + 1));
+    }
   }
 });
