@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.10.2
+
 - Slim built plugin targets (`agent-plugins`, `cursor`, `codex`, `opencode`) by excluding non-runtime files: colocated `*.test.*` unit test files, `README.md`, `CHANGELOG.md`, `docs/usage.md`, and `skills/security/references/UPSTREAM.txt`. Keep all repository and vendored tests intact in the repository, and strictly preserve `LICENSE`, `skills/security/references/LICENSE`, `assets/logo.svg`, `docs/installation.md`, and all runtime skill scripts, schemas, and references in every built package.
 
 ## 0.10.1
