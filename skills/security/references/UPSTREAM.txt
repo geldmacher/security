@@ -3,7 +3,10 @@ commit: 0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9
 date: 2026-12-16
 license: MIT (LICENSE in this directory; copyright Cloudflare, Inc.)
 
-Local modifications: none. Each file below is a byte-for-byte copy.
+Local modifications: delegate/run-agents.cjs
+The command harness creates a private prompt file with a unique name and exclusive creation for each invocation. Parallel commands can start in the same millisecond.
+Original SHA-256 for delegate/run-agents.cjs: 19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890
+The hashes below cover the files in this checkout. All other listed files are byte-for-byte copies of the upstream commit.
 Upstream path: skills/security-audit/<file>, except LICENSE, which was the repository root LICENSE.
 Upstream README.md is not vendored. The upstream bench/ directory is not part of the skill and is not vendored.
 Placement: skills/security/references/. The snapshot includes the unit-review and diff-review workflow (instructions, scripts, and tests), including safe-git.cjs, safe-open.cjs, and target-files.cjs.
@@ -13,7 +16,7 @@ Not vendored, and why:
 - Repository files outside the skill are not vendored: containers/, CONTRIBUTING, SECURITY.md, and issue templates.
 - examples/sparse-checkout/ is a test fixture, not a skill file. The vendored tests resolve it from the skill directory (`../../examples` or `../../../examples`). In this repository that path is skills/examples/sparse-checkout/. Those three files are byte-for-byte copies of upstream examples/sparse-checkout/. They are not part of the skill hashes below, and the plugin packages do not include them.
 - delegate/omp-audit-reader.md, delegate/omp-source.py, and delegate/omp-source.test.py are the Oh My Pi (OMP) reviewer. This plugin supports Grok Build (formerly Cursor), Codex, and OpenCode, and does not assume OMP. DELEGATION.md still describes that path; those three files are absent here, so it cannot be followed. Codex and OpenCode reach delegate/run-agents.cjs only through the plugin wrapper after a terminal confirmation. Grok Build starts subagents; run-agents.cjs has no Grok Build harness.
-- run-agents.cjs includes Antigravity (`agy`) and GitHub Copilot CLI (`copilot`) harness entries (and DELEGATION.md, diff-review/gate.cjs, and the GitHub Actions examples reference them). Those files stay unmodified to preserve byte-for-byte vendoring, and this plugin does not add Antigravity or GitHub Copilot CLI as supported hosts.
+- The Antigravity (`agy`) and GitHub Copilot CLI (`copilot`) harness entries in run-agents.cjs and their references in DELEGATION.md, diff-review/gate.cjs and the GitHub Actions examples remain unchanged. This plugin does not add Antigravity or GitHub Copilot CLI as supported hosts.
 
 Plugin-owned files, not part of the snapshot: skills/security/SKILL.md, references/finding-standard.md, references/levels.md, references/auditor.md, references/post-quantum.md, skills/security/scripts/validate-report.mjs, and skills/security/scripts/audit-step.mjs.
 
@@ -43,7 +46,7 @@ b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f  advise.cjs
 a88c987cce575a2b4a3c0891b564d9beb83ede69cc1c509b4a0f1db53e722cfb  advise.test.cjs
 554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a  attack-classes.cjs
 f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358  attack-classes.test.cjs
-19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890  delegate/run-agents.cjs
+3c3fecc846356a3ad273c48e73973cd63d77ef474a577f402f1bea83f1b62618  delegate/run-agents.cjs
 3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758  delegate/run-agents.test.cjs
 b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983  deps/parsers.cjs
 ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35  deps/scan-deps.cjs
