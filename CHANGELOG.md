@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Exclude colocated tests with multipart suffixes, including their snapshots and source maps, from all packages.
 - Keep the logo in Grok Build and Codex. Omit it from OpenCode and the portable target, whose manifests do not reference artwork.
 
 ## 0.10.2

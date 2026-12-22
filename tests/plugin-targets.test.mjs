@@ -31,7 +31,12 @@ test("packages contain only runtime files, licenses, required artwork and target
       filter: (path) => ![".git", ".build", "node_modules"].includes(path.split(/[\\/]/).at(-1)),
     });
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
-    writeFileSync(join(source, "skills", "security", "references", "synthetic.test.mjs"), "export {};\n");
+    const references = "skills/security/references";
+    const testPaths = ["synthetic.test.mjs", "synthetic.test.integration.mjs", "synthetic.test.mjs.snap", "synthetic.test.js.map"]
+      .map((name) => join(references, name));
+    for (const path of testPaths) writeFileSync(join(source, path), "export {};\n");
+    const runtime = join(references, "synthetic.test-helper.mjs");
+    writeFileSync(join(source, runtime), "export {};\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
@@ -48,8 +53,15 @@ test("packages contain only runtime files, licenses, required artwork and target
       for (const excluded of ["README.md", "CHANGELOG.md", "docs/usage.md", "skills/security/references/UPSTREAM.txt"]) {
         assert.equal(Object.hasOwn(snapshot, excluded), false, `${target} must exclude ${excluded}`);
       }
-      assert.deepEqual(paths.filter((path) => /(?:^|\/)[^/]+\.test\.[^./]+$/.test(path)), [],
+      assert.deepEqual(snapshot[runtime], readFileSync(join(source, runtime)), target);
+      assert.deepEqual(paths.filter((path) => basename(path).includes(".test.")), [],
         `${target} must exclude colocated test files`);
+      for (const leaked of testPaths) {
+        const path = join(built[target].path, leaked);
+        writeFileSync(path, "unexpected file\n");
+        assert.throws(() => validateBuiltTarget(built[target].path, target, built.version), /leaked test file/);
+        rmSync(path);
+      }
       assert.equal(paths.some((path) => path.startsWith("schemas/")), target === "agent-plugins");
       assert.equal(Object.hasOwn(snapshot, "skills/security-install-release/SKILL.md"), true);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
@@ -138,7 +150,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
           .filter(([path]) => {
             const normalized = path.replaceAll("\\", "/");
             return !(name === "security" && normalized === "references/UPSTREAM.txt")
-              && !/(?:^|\/)[^/]+\.test\.[^./]+$/.test(normalized);
+              && !/\.test\./.test(basename(normalized));
           }),
       );
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
