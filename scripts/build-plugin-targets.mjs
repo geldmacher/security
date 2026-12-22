@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { checkLinks } from "./check-links.mjs";
@@ -32,14 +32,14 @@ const opencodeAdapterSource = `adapters/opencode/skills/${opencodeAdapterSkill}`
 const responseGuidanceRelative = `skills/${codexAdapterSkill}/references/security-guard.md`;
 const persistentOutput = join(defaultRoot, ".build", "plugins");
 const commonFiles = [
-  "assets/logo.svg", "LICENSE",
+  "LICENSE",
   "docs/installation.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "rules", ...commonFiles],
-  codex: [".codex-plugin", "hooks/hooks.json", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "assets/logo.svg", "rules", ...commonFiles],
+  codex: [".codex-plugin", "assets/logo.svg", "hooks/hooks.json", ...commonFiles],
   opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];
@@ -49,11 +49,13 @@ const excludedTargetFiles = new Set([
   "docs/usage.md",
   "skills/security/references/UPSTREAM.txt",
 ]);
-const testFilePattern = /(?:^|\/)[^/]+\.test\.[^./]+$/;
+function isTestFile(path) {
+  return basename(path).includes(".test.");
+}
 
 function isExcludedTargetPath(relativePath) {
   const normalized = relativePath.split(sep).join("/");
-  return testFilePattern.test(normalized) || excludedTargetFiles.has(normalized);
+  return isTestFile(normalized) || excludedTargetFiles.has(normalized);
 }
 
 function inside(base, path) {
@@ -314,7 +316,7 @@ export function validateBuiltTarget(destination, target, version) {
   }
   for (const path of files(destination)) {
     const rel = relative(destination, path).split(sep).join("/");
-    if (testFilePattern.test(rel)) throw new Error(`${target} target leaked test file: ${rel}`);
+    if (isTestFile(rel)) throw new Error(`${target} target leaked test file: ${rel}`);
     if (excludedTargetFiles.has(rel)) throw new Error(`${target} target leaked non-runtime file: ${rel}`);
   }
 }

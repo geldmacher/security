@@ -24,14 +24,19 @@ import { portableSkills } from "./helpers/plugin-surface.mjs";
 import { openCodePortableSkills } from "../scripts/plugin-components.mjs";
 
 test("packages contain only runtime files, licenses, required artwork and target schemas", () => {
-  const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
+  const temporary = mkdtempSync(join(tmpdir(), "security-doc-boundary-"));
   try {
     const source = join(temporary, "source");
     cpSync(defaultRoot, source, { recursive: true,
       filter: (path) => ![".git", ".build", "node_modules"].includes(path.split(/[\\/]/).at(-1)),
     });
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
-    writeFileSync(join(source, "skills", "security", "references", "synthetic.test.mjs"), "export {};\n");
+    const references = "skills/security/references";
+    const testPaths = ["synthetic.test.mjs", "synthetic.test.integration.mjs", "synthetic.test.mjs.snap", "synthetic.test.js.map"]
+      .map((name) => join(references, name));
+    for (const path of testPaths) writeFileSync(join(source, path), "export {};\n");
+    const runtime = join(references, "synthetic.test-helper.mjs");
+    writeFileSync(join(source, runtime), "export {};\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
@@ -39,14 +44,24 @@ test("packages contain only runtime files, licenses, required artwork and target
       assert.deepEqual(paths.filter((path) => path.startsWith("docs/")).sort(), [
         "docs/installation.md",
       ]);
-      assert.deepEqual(paths.filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
-      assert.equal(Object.hasOwn(snapshot, "LICENSE"), true);
-      assert.equal(Object.hasOwn(snapshot, "skills/security/references/LICENSE"), true);
+      const needsLogo = target === "cursor" || target === "codex";
+      assert.deepEqual(paths.filter((path) => path.startsWith("assets/")), needsLogo ? ["assets/logo.svg"] : [], target);
+      if (needsLogo) assert.deepEqual(snapshot["assets/logo.svg"], readFileSync(join(source, "assets/logo.svg")));
+      for (const path of ["LICENSE", "skills/security/references/LICENSE", "docs/installation.md"]) {
+        assert.deepEqual(snapshot[path], readFileSync(join(source, path)), `${target} must preserve ${path}`);
+      }
       for (const excluded of ["README.md", "CHANGELOG.md", "docs/usage.md", "skills/security/references/UPSTREAM.txt"]) {
         assert.equal(Object.hasOwn(snapshot, excluded), false, `${target} must exclude ${excluded}`);
       }
-      assert.deepEqual(paths.filter((path) => /(?:^|\/)[^/]+\.test\.[^./]+$/.test(path)), [],
+      assert.deepEqual(snapshot[runtime], readFileSync(join(source, runtime)), target);
+      assert.deepEqual(paths.filter((path) => basename(path).includes(".test.")), [],
         `${target} must exclude colocated test files`);
+      for (const leaked of testPaths) {
+        const path = join(built[target].path, leaked);
+        writeFileSync(path, "unexpected file\n");
+        assert.throws(() => validateBuiltTarget(built[target].path, target, built.version), /leaked test file/);
+        rmSync(path);
+      }
       assert.equal(paths.some((path) => path.startsWith("schemas/")), target === "agent-plugins");
       assert.equal(Object.hasOwn(snapshot, "skills/security-install-release/SKILL.md"), true);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
@@ -135,7 +150,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
           .filter(([path]) => {
             const normalized = path.replaceAll("\\", "/");
             return !(name === "security" && normalized === "references/UPSTREAM.txt")
-              && !/(?:^|\/)[^/]+\.test\.[^./]+$/.test(normalized);
+              && !/\.test\./.test(basename(normalized));
           }),
       );
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
@@ -425,9 +440,16 @@ test("Codex labels public skills and Cursor rejects duplicate command aliases", 
 });
 
 test("built-target validation rejects broken bundle-local documentation links", () => {
-  const output = mkdtempSync(join(tmpdir(), "efficiency-target-links-"));
+  const output = mkdtempSync(join(tmpdir(), "security-target-links-"));
   try {
     const built = buildPluginTargets(output);
+    // A guide reached from the install skill can introduce a transitive artwork dependency.
+    const guide = join(built.opencode.path, "docs/installation.md");
+    writeFileSync(guide, readFileSync(guide, "utf8") + "\n![Logo](../assets/logo.svg)\n");
+    assert.throws(
+      () => validateBuiltTarget(built.opencode.path, "opencode", built.version),
+      /missing link target: .*logo\.svg/,
+    );
     rmSync(join(built.cursor.path, "docs", "installation.md"));
     assert.throws(
       () => validateBuiltTarget(built.cursor.path, "cursor", built.version),
